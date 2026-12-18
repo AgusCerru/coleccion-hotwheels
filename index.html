@@ -986,6 +986,10 @@
           <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           Estadísticas
         </button>
+<button data-tab="ia" type="button" class="tab-btn" onclick="abrirTabIA()">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+  Escanear / IA
+</button>
       </div>
 
       <div class="results-badge">
@@ -1010,14 +1014,14 @@
         </div>
       </div>
       <div class="panel">
-        <div class="filter-top">
-          <div class="search-wrap">
+        <div class="filter-top" style="flex-wrap: wrap;"> 
+          <div class="search-wrap" style="min-width: 150px; flex: 1;">
             <span class="search-icon">
               <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </span>
             <input id="searchInput" type="search" autocomplete="off"
               placeholder="Buscar modelo, marca, color o año (ej. Mustang, 1970, Colapinto, Negro)..."
-              class="input search-input" />
+               class="input search-input" style="width: 100%;" />
             <button id="btnClearSearch" type="button" aria-label="Limpiar búsqueda" class="clear-btn hidden">
               <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -1359,6 +1363,54 @@
       <div id="compareContainer" class="comp-grid"></div>
     </section>
 
+<section id="tab-ia" class="tab-panel hidden">
+  <div class="panel stack">
+    <div>
+      <h2 style="margin:0 0 6px;font-size:18px;color:#fff;">✨ Escanear / Consultar con IA</h2>
+      <p style="margin:0;font-size:13px;color:#94a3b8;">
+        Subí la foto de un auto o blister, o escribí una consulta. La IA revisa tu colección de 91 autos en tiempo real.
+      </p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <label class="field-label" for="iaImageInput">Foto del auto (opcional)</label>
+        <input id="iaImageInput" type="file" accept="image/*" multiple class="input" onchange="previewIaImage(event)" />
+        <div id="iaImagePreviewWrap" class="hidden" style="margin-top:10px;position:relative;display:inline-block;">
+          <img id="iaImagePreview" alt="Vista previa" style="max-height:220px;border-radius:12px;border:1px solid #334155;" />
+          <button type="button" onclick="clearIaImage()" class="btn btn-danger" style="margin-top:6px;">Quitar foto</button>
+        </div>
+      </div>
+
+      <div>
+<div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+  <button type="button" onclick="consultaRapidaIA('auditoria')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">📊 Auditar mis 91 autos</button>
+  <button type="button" onclick="consultaRapidaIA('caceria')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">🎯 ¿Qué buscar en cacería?</button>
+  <button type="button" onclick="consultaRapidaIA('vitrina')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">🖼️ Planificar pared</button>
+</div>
+        <label class="field-label" for="iaPromptInput">Tu consulta</label>
+        <textarea id="iaPromptInput" rows="3" class="textarea" placeholder="Ej: ¿Ya tengo este auto en mi colección? ¿Qué modelo y color es?"></textarea>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="iaSendBtn" type="button" class="btn btn-primary" onclick="consultarIA()">
+          Consultar a la IA
+        </button>
+        <span id="iaStatus" style="font-size:12px;color:#94a3b8;"></span>
+      </div>
+
+      <div id="iaResultBox" class="hidden" style="padding:14px;border-radius:12px;background:#020617;border:1px solid #334155;white-space:pre-wrap;font-size:14px;line-height:1.55;color:#f1f5f9;"></div>
+    </div>
+
+  </div><div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+  <button type="button" onclick="copiarRespuestaIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">📋 Copiar respuesta</button>
+<button type="button" onclick="openAddModal()" style="padding:6px 12px; border-radius:8px; border:1px solid #22c55e; background:#14532d; color:#f0fdf4; cursor:pointer; font-weight:600;">+ Cargar a mi colección</button>
+<button type="button" onclick="irAWishlistDesdeIA()" style="padding:6px 12px; border-radius:8px; border:1px solid #38bdf8; background:#0c4a6e; color:#f0f9ff; cursor:pointer; font-weight:600;">★ Mandar a Wishlist</button>
+  <button type="button" onclick="toggleHistorialIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">🕘 Ver historial</button>
+  <button type="button" onclick="limpiarHistorialIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">🗑️ Limpiar historial</button>
+</div>
+<div id="iaHistorialBox" class="hidden" style="margin-top:12px; padding:12px; border-radius:10px; background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.12); max-height:320px; overflow-y:auto;"></div>
+</section>
   </main>
 
   <!-- Detail Modal -->
@@ -3630,7 +3682,195 @@
     // Initial V3 render
     renderCollectionFilterBar();
     renderAll();
+function abrirTabIA() {
+  document.querySelectorAll('.tab-panel, main > section').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  const panel = document.getElementById('tab-ia');
+  if (panel) panel.classList.remove('hidden');
+  const btn = document.querySelector('[data-tab="ia"]');
+  if (btn) btn.classList.add('active');
+}
+const WORKER_IA_URL = "https://hotwheels-ia.agustin271203.workers.dev";
+let iaImageBase64 = null;
+let iaImageMimeType = "image/jpeg";
+let iaImages = []; // Lista para soportar 1, 2 o 3 fotos juntas
 
+function previewIaImage(event) {
+  const files = Array.from(event.target.files || []).slice(0, 3);
+  if (!files.length) return;
+
+  iaImages = [];
+  let loaded = 0;
+
+  files.forEach((file) => {
+    const mimeType = file.type || "image/jpeg";
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      iaImages.push({
+        base64: dataUrl.split(",")[1],
+        mimeType,
+        dataUrl
+      });
+      loaded++;
+      if (loaded === files.length) {
+        iaImageBase64 = iaImages[0].base64;
+        iaImageMimeType = iaImages[0].mimeType;
+
+        document.getElementById("iaImagePreview").src = iaImages[0].dataUrl;
+        document.getElementById("iaImagePreviewWrap").classList.remove("hidden");
+
+        const st = document.getElementById("iaStatus");
+        if (st) {
+          st.textContent = files.length > 1
+            ? `${files.length} fotos listas para comparar.`
+            : "1 foto lista.";
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function clearIaImage() { 
+iaImages = [];  
+iaImageBase64 = null;
+  document.getElementById("iaImageInput").value = "";
+  document.getElementById("iaImagePreviewWrap").classList.add("hidden");
+}
+
+function buildColeccionContext() {
+  const lista = typeof getAllItems === "function" ? getAllItems() : [];
+  if (!lista.length) return "";
+  return lista
+    .map((x, i) => `${i + 1}. ${x.brand || ""} ${x.model || ""} (${x.color || ""})`.trim())
+    .join("\n");
+}
+async function consultarIA() {
+  const prompt = document.getElementById("iaPromptInput").value.trim();
+  const statusEl = document.getElementById("iaStatus");
+  const resultEl = document.getElementById("iaResultBox");
+  const btn = document.getElementById("iaSendBtn");
+
+  if (!prompt && !iaImageBase64) {
+    statusEl.textContent = "Escribí una consulta o subí una foto primero.";
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.textContent = "Consultando a Gemini...";
+  resultEl.classList.add("hidden");
+
+  try {
+    const res = await fetch(WORKER_IA_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        imageBase64: iaImageBase64,
+        mimeType: iaImageMimeType,
+images: iaImages.map(({ base64, mimeType }) => ({ base64, mimeType })),
+        coleccion: buildColeccionContext(),
+      }),
+    });
+
+    const data = await res.json();
+    if (data.respuesta) {
+      resultEl.innerHTML = formatearRespuestaIA(data.respuesta);
+    } else {
+      resultEl.textContent = data.error || "No se recibió respuesta.";
+    }
+    if (data.respuesta) guardarEnHistorialIA(prompt, data.respuesta);
+    resultEl.classList.remove("hidden");
+    statusEl.textContent = "Listo.";
+  } catch (err) {
+    resultEl.textContent = "Error al conectar con el Worker: " + err.message;
+    resultEl.classList.remove("hidden");
+    statusEl.textContent = "Error.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+const IA_HISTORIAL_KEY = "hotwheels_ia_historial_v1";
+
+function copiarRespuestaIA() {
+  const txt = document.getElementById("iaResultBox")?.textContent?.trim();
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(() => {
+    const st = document.getElementById("iaStatus");
+    if (st) st.textContent = "¡Respuesta copiada!";
+  }).catch(() => {});
+}
+
+function guardarEnHistorialIA(consulta, respuesta) {
+  if (!respuesta || respuesta.startsWith("Error")) return;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(IA_HISTORIAL_KEY) || "[]"); } catch {}
+  hist.unshift({
+    fecha: new Date().toLocaleString("es-AR"),
+    consulta: consulta || "(Foto escaneada)",
+    respuesta
+  });
+  hist = hist.slice(0, 10);
+  localStorage.setItem(IA_HISTORIAL_KEY, JSON.stringify(hist));
+}
+
+function toggleHistorialIA() {
+  const box = document.getElementById("iaHistorialBox");
+  if (!box) return;
+  if (!box.classList.contains("hidden")) {
+    box.classList.add("hidden");
+    return;
+  }
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(IA_HISTORIAL_KEY) || "[]"); } catch {}
+  if (!hist.length) {
+    box.innerHTML = "<p style='opacity:.8; margin:0;'>Todavía no hay escaneos guardados.</p>";
+  } else {
+    box.innerHTML = hist.map(h => `
+      <div style="border-bottom:1px solid rgba(255,255,255,0.1); padding:8px 0;">
+        <div style="font-size:12px; opacity:.7;">${h.fecha} — <strong>${h.consulta}</strong></div>
+        <div style="white-space:pre-wrap; font-size:13px; margin-top:4px;">${h.respuesta}</div>
+      </div>
+    `).join("");
+  }
+  box.classList.remove("hidden");
+}
+
+function limpiarHistorialIA() {
+  localStorage.removeItem(IA_HISTORIAL_KEY);
+  const box = document.getElementById("iaHistorialBox");
+  if (box) box.innerHTML = "<p style='opacity:.8; margin:0;'>Historial borrado.</p>";
+}
+function consultaRapidaIA(tipo) {
+  const input = document.getElementById("iaPromptInput");
+  if (!input) return;
+  const prompts = {
+    auditoria: "Hacé una auditoría completa de mi colección de 91 autos: 1) Mi Top 10 de piezas más buscadas o cotizadas por el mercado. 2) Qué estilos, marcas o temáticas me faltan para balancear. 3) Detectá si hay repetidos o variantes muy parecidas en la lista.",
+    caceria: "Según los 91 autos que ya tengo en mi colección, recomendame qué autos o series me conviene buscar en cacería ahora en góndolas o ferias para completar temáticas (ej. F1, Porsche, clásicos, JDM) y cuáles priorizar.",
+    vitrina: "Tengo un espacio en la pared de 1.61 m x 1.10 m con rieles de canal J de PVC para colgar mis 91 autos en blíster. Sugerime una forma estética y ordenada de agruparlos y distribuirlos por temática, marca o color."
+  };
+  input.value = prompts[tipo] || "";
+  consultarIA();
+}
+function formatearRespuestaIA(texto) {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/^---$/gm, '<hr style="border:0; border-top:1px solid #334155; margin:16px 0;">')
+    .replace(/^### (.*)$/gm, '<h3 style="color:#fb923c; margin:16px 0 6px; font-size:16px;">$1</h3>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#f8fafc;">$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+function irAWishlistDesdeIA() {
+  if (typeof renderWishlist === "function") renderWishlist();
+  const wlBtn = [...document.querySelectorAll("button, a")].find(el =>
+    el.textContent.toLowerCase().includes("wishlist")
+  );
+  if (wlBtn) wlBtn.click();
+}
+</script>
   </script>
 </body>
 </html>
