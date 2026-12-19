@@ -3189,7 +3189,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
           lbZoomBtn.textContent = isZ ? '🔍 Zoom 1x' : '🔍 Zoom 2x';
         });
       }
-      if (lightboxImg) {
+if (lightboxImg) {
         lightboxImg.addEventListener('click', (e) => {
           e.stopPropagation();
           if (!lightboxEl) return;
@@ -3197,24 +3197,26 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
           if (lbZoomBtn) lbZoomBtn.textContent = isZ ? '🔍 Zoom 1x' : '🔍 Zoom 2x';
         });
       }
-      if (lbPrevBtn) {
-        lbPrevBtn.addEventListener('click', (e) => {
+      const _lbPrev = typeof lbPrevBtn !== 'undefined' ? lbPrevBtn : document.getElementById('lightboxPrev');
+      const _lbNext = typeof lbNextBtn !== 'undefined' ? lbNextBtn : document.getElementById('lightboxNext');
+      const _goLb = (idx) => {
+        if (typeof showLightboxAt === 'function') return showLightboxAt(idx);
+        if (typeof renderLightboxAt === 'function') return renderLightboxAt(idx);
+      };
+      if (_lbPrev) {
+        _lbPrev.addEventListener('click', (e) => {
           e.stopPropagation();
-          renderLightboxAt(lbIndex - 1);
+          const cur = typeof lbIdx === 'number' ? lbIdx : (typeof lbIndex === 'number' ? lbIndex : 0);
+          _goLb(cur - 1);
         });
       }
-      if (lbNextBtn) {
-        lbNextBtn.addEventListener('click', (e) => {
+      if (_lbNext) {
+        _lbNext.addEventListener('click', (e) => {
           e.stopPropagation();
-          renderLightboxAt(lbIndex + 1);
+          const cur = typeof lbIdx === 'number' ? lbIdx : (typeof lbIndex === 'number' ? lbIndex : 0);
+          _goLb(cur + 1);
         });
-      }
-      if (lbToggleInfo && lbInfoSheet) {
-        lbToggleInfo.addEventListener('click', (e) => {
-          e.stopPropagation();
-          lbInfoSheet.classList.toggle('hidden');
-        });
-      }
+      
       if (lbHideSheet && lbInfoSheet) {
         lbHideSheet.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3532,9 +3534,10 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       }
     }, true);
 
-    if (lbPrevBtn) lbPrevBtn.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx - 1); };
-if (lbNextBtn) lbNextBtn.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx + 1); };
-
+   const _lbPrevEnd = typeof lbPrevBtn !== 'undefined' ? lbPrevBtn : document.getElementById('lightboxPrev');
+const _lbNextEnd = typeof lbNextBtn !== 'undefined' ? lbNextBtn : document.getElementById('lightboxNext');
+if (_lbPrevEnd) _lbPrevEnd.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx - 1); };
+if (_lbNextEnd) _lbNextEnd.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx + 1); };
     document.addEventListener('keydown', (e) => {
       if (lightboxEl.classList.contains('hidden') || lbIdx === -1) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); showLightboxAt(lbIdx - 1); }
