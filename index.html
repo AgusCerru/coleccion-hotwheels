@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -4275,6 +4275,48 @@ function irAWishlistDesdeIA() {
     }
   });
 
+</script>
+<script>
+(function(){
+  const SYNC_URL = "https://hotwheels-ia.agustin271203.workers.dev/sync";
+  const KEY_STORAGE = "hw_sync_key";
+  function getSyncKey(ask){
+    let k = localStorage.getItem(KEY_STORAGE) || "";
+    if (!k && ask) {
+      k = (prompt("Clave de sincronización (SYNC_KEY):") || "").trim();
+      if (k) localStorage.setItem(KEY_STORAGE, k);
+    }
+    return k;
+  }
+  window.hwSyncPull = async function(ask){
+    const k = getSyncKey(!!ask);
+    if (!k) return null;
+    const r = await fetch(SYNC_URL, { headers: { "X-Sync-Key": k } });
+    if (!r.ok) return null;
+    return await r.json();
+  };
+  window.hwSyncPush = async function(payload){
+    const k = getSyncKey(false);
+    if (!k) return;
+    await fetch(SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Sync-Key": k },
+      body: JSON.stringify(payload || { updatedAt: Date.now() })
+    });
+  };
+  const btn = document.getElementById("btnExportBackupTop");
+  if (btn && btn.parentElement) {
+    const sBtn = document.createElement("button");
+    sBtn.type = "button";
+    sBtn.textContent = "Sync nube";
+    sBtn.className = btn.className;
+    sBtn.onclick = async () => {
+      const data = await window.hwSyncPull(true);
+      alert(data ? "Sincronizado con Cloudflare KV" : "Revisá la clave o el Worker");
+    };
+    btn.parentElement.appendChild(sBtn);
+  }
+})();
 </script>
 </body>
 </html>
