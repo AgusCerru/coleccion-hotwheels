@@ -283,6 +283,18 @@
       background: var(--bg); border: 1px solid var(--border-strong); color: #cbd5e1;
       transition: all .15s;
     }
+    @media (max-width: 639px) {
+  .select-row .select {
+    appearance: auto;
+    -webkit-appearance: menulist;
+    min-width: 0;
+    width: 100%;
+    padding-right: 28px;
+  }
+  .backup-bar {
+    display: none;
+  }
+}
     .toggle-btn.active-amber { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.55); color: #fcd34d; font-weight: 600; }
     .toggle-btn.active-yellow { background: rgba(250,204,21,.18); border-color: rgba(250,204,21,.55); color: #fde047; font-weight: 600; }
     .toggle-btn.active-sky { background: rgba(56,189,248,.18); border-color: rgba(56,189,248,.55); color: #7dd3fc; font-weight: 600; }
