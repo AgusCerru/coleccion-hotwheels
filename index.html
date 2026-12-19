@@ -912,14 +912,6 @@
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             Agregar auto
           </button>
-          <button id="btnExportCsv" type="button" class="btn btn-secondary">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            CSV
-          </button>
-          <button id="btnCopySummary" type="button" class="btn btn-secondary">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            Copiar
-          </button>
           <button id="btnExportBackup" type="button" class="btn btn-secondary" title="Guardar respaldo completo con fotos">
             <svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             Respaldo
@@ -1028,7 +1020,7 @@
           </div>
 
           <div class="select-row">
-            <select id="brandFilter" aria-label="Filtrar por marca" class="select">
+            <select id="brandFilter" aria-label="Filtrar por marca" class="select span-2">
               <option value="all">Todas las marcas</option>
             </select>
             <select id="colorFilter" aria-label="Filtrar por color" class="select">
@@ -1396,6 +1388,9 @@
         <button id="iaSendBtn" type="button" class="btn btn-primary" onclick="consultarIA()">
           Consultar a la IA
         </button>
+        <button type="button" class="btn btn-secondary" onclick="nuevaConsultaIA()">
+          🧹 Nueva consulta
+        </button>
         <span id="iaStatus" style="font-size:12px;color:#94a3b8;"></span>
       </div>
 
@@ -1404,7 +1399,7 @@
 
   </div><div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
   <button type="button" onclick="copiarRespuestaIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">📋 Copiar respuesta</button>
-<button type="button" onclick="openAddModal()" style="padding:6px 12px; border-radius:8px; border:1px solid #22c55e; background:#14532d; color:#f0fdf4; cursor:pointer; font-weight:600;">+ Cargar a mi colección</button>
+<button type="button" onclick="cargarDesdeIA()" style="padding:6px 12px; border-radius:8px; border:1px solid #22c55e; background:#14532d; color:#f0fdf4; cursor:pointer; font-weight:600;">+ Cargar a mi colección</button>
 <button type="button" onclick="irAWishlistDesdeIA()" style="padding:6px 12px; border-radius:8px; border:1px solid #38bdf8; background:#0c4a6e; color:#f0f9ff; cursor:pointer; font-weight:600;">★ Mandar a Wishlist</button>
   <button type="button" onclick="toggleHistorialIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">🕘 Ver historial</button>
   <button type="button" onclick="limpiarHistorialIA()" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer;">🗑️ Limpiar historial</button>
@@ -3738,6 +3733,62 @@ iaImageBase64 = null;
   document.getElementById("iaImagePreviewWrap").classList.add("hidden");
 }
 
+function nuevaConsultaIA() {
+  const input = document.getElementById("iaPromptInput");
+  const statusEl = document.getElementById("iaStatus");
+  const resultEl = document.getElementById("iaResultBox");
+  if (input) input.value = "";
+  if (statusEl) statusEl.textContent = "";
+  if (resultEl) {
+    resultEl.innerHTML = "";
+    resultEl.classList.add("hidden");
+  }
+  if (typeof clearIaImage === "function") clearIaImage();
+  if (input) input.focus();
+}
+
+function extraerDatosDeRespuestaIA(texto) {
+  const brandMatch = texto.match(/(?:Marca|Fabricante)\s*[:\-]\s*([^\n,*]+)/i);
+  const modelMatch = texto.match(/(?:Modelo|Nombre|Auto)\s*[:\-]\s*([^\n,*]+)/i);
+  const colorMatch = texto.match(/(?:Color(?:es)?)\s*[:\-]\s*([^\n,*]+)/i);
+  return {
+    brand: brandMatch ? brandMatch[1].trim() : "",
+    model: modelMatch ? modelMatch[1].trim() : "",
+    color: colorMatch ? colorMatch[1].trim() : ""
+  };
+}
+
+function cargarDesdeIA() {
+  const resultEl = document.getElementById("iaResultBox");
+  const texto = resultEl ? (resultEl.innerText || resultEl.textContent || "") : "";
+  const datos = extraerDatosDeRespuestaIA(texto);
+
+  if (typeof openAddModal === "function") openAddModal();
+
+  setTimeout(() => {
+    const bInput = document.getElementById("addBrand") || document.querySelector('#addModal input[name="brand"]');
+    const mInput = document.getElementById("addModel") || document.querySelector('#addModal input[name="model"]');
+    const cInput = document.getElementById("addColor") || document.querySelector('#addModal input[name="color"]');
+    if (bInput && datos.brand) bInput.value = datos.brand;
+    if (mInput && datos.model) mInput.value = datos.model;
+    if (cInput && datos.color) cInput.value = datos.color;
+  }, 50);
+}
+
+function chequearDuplicadoIA(texto) {
+  const lista = typeof getAllItems === "function" ? getAllItems() : [];
+  if (!lista.length || !texto) return "";
+  const t = texto.toLowerCase();
+  const matches = lista.filter(x => {
+    const m = (x.model || "").trim().toLowerCase();
+    return m.length >= 4 && t.includes(m);
+  });
+  if (matches.length > 0) {
+    const nombres = matches.slice(0, 3).map(x => `${x.brand || ""} ${x.model || ""} (${x.color || ""})`).join(" • ");
+    return `<div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.5);color:#fde68a;font-size:13px;font-weight:600;">⚠️ Posible duplicado en tu colección: ${nombres}</div>`;
+  }
+  return `<div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);color:#a7f3d0;font-size:13px;font-weight:600;">✅ No detecté coincidencias exactas en tus ${lista.length} autos.</div>`;
+}
 function buildColeccionContext() {
   const lista = typeof getAllItems === "function" ? getAllItems() : [];
   if (!lista.length) return "";
@@ -3775,7 +3826,7 @@ images: iaImages.map(({ base64, mimeType }) => ({ base64, mimeType })),
 
     const data = await res.json();
     if (data.respuesta) {
-      resultEl.innerHTML = formatearRespuestaIA(data.respuesta);
+    resultEl.innerHTML = chequearDuplicadoIA(data.respuesta) + formatearRespuestaIA(data.respuesta);
     } else {
       resultEl.textContent = data.error || "No se recibió respuesta.";
     }
