@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -4304,7 +4304,7 @@ function irAWishlistDesdeIA() {
       body: JSON.stringify(payload || { updatedAt: Date.now() })
     });
   };
-  const btn = document.getElementById("btnExportBackupTop");
+  const btn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim().includes("Respaldo") && b.offsetParent !== null);
   if (btn && btn.parentElement) {
     const sBtn = document.createElement("button");
     sBtn.type = "button";
