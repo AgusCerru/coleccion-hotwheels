@@ -1141,7 +1141,7 @@ body.presentacion-activa .btn-exit-presentacion {
 
     <!-- TAB 1: CATALOG -->
     <section id="tab-catalog" class="stack">
-      <div class="backup-bar">
+      <div class="backup-bar" style="display:none;">
         <div>
           <div style="font-size:13px;font-weight:700;color:#fff;">Respaldo en la nube / sincronización simple</div>
           <div style="font-size:11px;color:#94a3b8;">Guardá tus precios, notas, favoritos, wishlist y estados en un archivo para pasar entre celu y PC.</div>
@@ -1158,7 +1158,7 @@ body.presentacion-activa .btn-exit-presentacion {
               <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </span>
             <input id="searchInput" type="search" autocomplete="off"
-              placeholder="Buscar modelo, marca, color o año (ej. Mustang, 1970, Colapinto, Negro)..."
+              placeholder="Buscar modelo, marca, color, año o caja (ej. Mustang, 1970, caja B, JPD27)..."
                class="input search-input" style="width: 100%;" />
             <button id="btnClearSearch" type="button" aria-label="Limpiar búsqueda" class="clear-btn hidden">
               <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -2356,7 +2356,7 @@ body.presentacion-activa .btn-exit-presentacion {
         }
         if (state.onlyNoPhoto && !!state.photos[it.id]) return false;
         if (tokens.length) {
-          const hay = norm(`${it.brand} ${it.model} ${getCarYear(it)} ${it.color} ${it.category} ${state.notes[it.id] || ''}`);
+          const hay = norm(`${it.brand} ${it.model} ${getCarYear(it)} ${it.color} ${it.category} ${it.note || ''} ${it.caseCode || ''} ${it.caja || ''} ${state.notes[it.id] || ''}`);
           if (!tokens.every((t) => hay.includes(t))) return false;
         }
         return true;

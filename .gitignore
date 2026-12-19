@@ -1,0 +1,6 @@
+*.bak
+*.tmp
+respaldo_*.json
+wishlist-*.json
+.DS_Store
+Thumbs.db
