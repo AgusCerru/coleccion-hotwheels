@@ -2832,7 +2832,7 @@ body.presentacion-activa .btn-exit-presentacion {
     document.getElementById('btnEmptyReset').addEventListener('click', resetFilters);
     document.getElementById('btnEmptyAdd').addEventListener('click', () => openAddModal(state.search));
     document.getElementById('quickCheckInput').addEventListener('input', () => renderQuickCheckResult(getAllItems()));
-    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
     document.getElementById('btnCopySummary').addEventListener('click', copySummary);
     document.getElementById('btnExportBackup').addEventListener('click', exportBackupJson);
     document.getElementById('btnImportBackup').addEventListener('click', () => { document.getElementById('inputImportBackup').value = ''; document.getElementById('inputImportBackup').click(); });
