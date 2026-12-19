@@ -986,6 +986,22 @@ body.presentacion-activa .container {
 body.presentacion-activa .btn-exit-presentacion {
   display: inline-flex;
 }
+#lbInfoSheet {
+  display: block !important;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(92vw, 480px);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #f8fafc;
+  pointer-events: none;
+  z-index: 10002;
+}
   </style>
 </head>
 <body>
@@ -1689,7 +1705,7 @@ body.presentacion-activa .btn-exit-presentacion {
   <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Vista ampliada">
         <div class="lightbox-controls">
           <span id="lbCounter" class="lightbox-counter">1 / 1</span>
-          <button id="lbToggleInfo" type="button" class="lightbox-btn">Ficha</button>
+          
           <button id="lightboxZoomBtn" type="button" class="lightbox-btn">🔍 Zoom 2x</button>
           <button id="lightboxClose" type="button" class="lightbox-btn" aria-label="Cerrar">✕ Cerrar</button>
         </div>
@@ -1706,7 +1722,7 @@ body.presentacion-activa .btn-exit-presentacion {
               <div id="lbBrand" class="lb-brand"></div>
               <div id="lbModel" class="lb-model"></div>
             </div>
-            <button id="lbHideSheet" type="button" class="lightbox-btn">Ocultar</button>
+            
           </div>
           <div id="lbMeta" class="lb-meta"></div>
         </aside>
@@ -3096,28 +3112,23 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       }
 
       function renderLightboxAt(idx) {
-        if (!Array.isArray(lbList) || !lbList.length) return;
-        lbIndex = (idx + lbList.length) % lbList.length;
-        const item = lbList[lbIndex];
-        const src = (state && state.photos && state.photos[item.id]) || item.photo || '';
-        resetLbZoom();
-        if (lightboxImg) {
-          lightboxImg.src = src;
-          lightboxImg.alt = item.model || 'Foto ampliada';
-        }
-        if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${lbList.length}`;
-        if (lbBrand) lbBrand.textContent = item.brand || 'Colección';
-        if (lbModel) lbModel.textContent = item.model || 'Sin título';
-        if (lbMeta) {
-          const bits = [];
-          if (item.color) bits.push(`Color: ${item.color}`);
-          if (Array.isArray(item.showcases) && item.showcases.length) {
-            bits.push(`Vitrinas: ${item.showcases.join(', ')}`);
-          }
-          if (item.qty && item.qty > 1) bits.push(`Cantidad: ×${item.qty}`);
-          lbMeta.textContent = bits.join(' · ') || 'Sin datos extra';
-        }
-      }
+  if (!Array.isArray(lbList) || !lbList.length) return;
+  lbIdx = (idx + lbList.length) % lbList.length;
+  const item = lbList[lbIdx];
+  const src = (state && state.photos && state.photos[item.id]) || item.photo || '';
+  resetLbZoom();
+  if (lightboxImg) {
+    lightboxImg.src = src;
+    lightboxImg.alt = item.model || 'Foto ampliada';
+  }
+  if (lbCounter) lbCounter.textContent = `${lbIdx + 1} / ${lbList.length}`;
+  if (lbBrand) lbBrand.textContent = item.brand || 'Colección';
+  if (lbModel) lbModel.textContent = item.model || 'Sin título';
+  if (lbMeta) {
+    const parts = [item.year, item.color, item.serie].filter(Boolean);
+    lbMeta.textContent = parts.join(' · ');
+  }
+}
 
       function openLightboxFromItem(id, fallbackSrc, fallbackTitle) {
         const all = typeof getAllItems === 'function' ? getAllItems() : [];
@@ -3487,8 +3498,8 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       }
     }, true);
 
-    lbPrevBtn.addEventListener('click', (e) => { e.stopPropagation(); showLightboxAt(lbIdx - 1); });
-    lbNextBtn.addEventListener('click', (e) => { e.stopPropagation(); showLightboxAt(lbIdx + 1); });
+    if (lbPrevBtn) lbPrevBtn.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx - 1); };
+if (lbNextBtn) lbNextBtn.onclick = (e) => { e.stopPropagation(); showLightboxAt(lbIdx + 1); };
 
     document.addEventListener('keydown', (e) => {
       if (lightboxEl.classList.contains('hidden') || lbIdx === -1) return;
@@ -3502,15 +3513,15 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       if (e.touches && e.touches.length === 1) lbTouchX = e.touches[0].clientX;
     }, { passive: true });
     lightboxEl.addEventListener('touchend', (e) => {
-      if (!lbTouchX || !e.changedTouches || !e.changedTouches.length) return;
-      if (lightboxEl.classList.contains('zoomed')) { lbTouchX = 0; return; }
-      const dx = e.changedTouches[0].clientX - lbTouchX;
-      lbTouchX = 0;
-      if (Math.abs(dx) > 55 && lbList.length > 1) {
-        if (dx < 0) showLightboxAt(lbIdx + 1);
-        else showLightboxAt(lbIdx - 1);
-      }
-    }, { passive: true });
+  if (!lbTouchX || !e.changedTouches || !e.changedTouches.length) return;
+  if (lightboxEl.classList.contains('zoomed')) { lbTouchX = 0; return; }
+  const dx = e.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = 0;
+  if (Math.abs(dx) > 40 && lbList.length > 1) {
+    if (dx < 0) showLightboxAt(lbIdx + 1);
+    else showLightboxAt(lbIdx - 1);
+  }
+}, { passive: true });
 
     // Hide arrows/caption when closing non-gallery lightbox
     const _v2CloseLb = closeLightbox;
