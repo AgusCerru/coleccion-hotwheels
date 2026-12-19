@@ -879,7 +879,66 @@
       background: rgba(168,85,247,.2); border-color: #a855f7; color: #e9d5ff;
     }
     .col-count { font-size: 10px; opacity: .75; }
+/* === Borde de color real en tarjetas === */
+.item-card {
+  border-left: 4px solid var(--car-accent, #334155);
+}
+.item-card:hover {
+  border-left-color: var(--car-accent, var(--accent));
+}
+.real-color-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--car-accent, #64748b);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 6px var(--car-accent, transparent);
+  margin-right: 6px;
+  vertical-align: middle;
+}
 
+/* === Modo Presentación / Pantalla completa === */
+body.presentacion-activa .hero,
+body.presentacion-activa .nav-bar,
+body.presentacion-activa .panel:first-child,
+body.presentacion-activa .backup-bar,
+body.presentacion-activa .col-bar {
+  display: none !important;
+}
+body.presentacion-activa main {
+  padding-top: 16px;
+}
+body.presentacion-activa .container {
+  max-width: 100%;
+  padding: 0 20px;
+}
+.btn-exit-presentacion {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 90;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(15,23,42,.92);
+  border: 1px solid var(--border-strong);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.5);
+}
+.btn-exit-presentacion:hover {
+  background: var(--accent);
+  color: #020617;
+  border-color: var(--accent);
+}
+body.presentacion-activa .btn-exit-presentacion {
+  display: inline-flex;
+}
   </style>
 </head>
 <body>
@@ -922,6 +981,9 @@
           </button>
           <input id="inputImportBackup" type="file" accept="application/json,.json" class="hidden" />
           <input id="inputQuickPhoto" type="file" accept="image/*" class="hidden" />
+          <button type="button" class="btn btn-secondary" onclick="toggleModoPresentacion()">
+  📺 Modo Presentación
+</button>
         </div>
       </div>
 
@@ -3923,5 +3985,74 @@ function irAWishlistDesdeIA() {
 }
 </script>
   </script>
+  <button type="button" class="btn-exit-presentacion" onclick="toggleModoPresentacion()">
+  ✕ Salir (Esc)
+</button>
+<script>
+  const COLOR_MAP_REAL = {
+    negro: '#1e293b', black: '#1e293b',
+    blanco: '#f8fafc', white: '#f8fafc', perla: '#f1f5f9',
+    rojo: '#ef4444', red: '#ef4444', bordo: '#991b1b', vino: '#7f1d1d',
+    azul: '#3b82f6', blue: '#3b82f6', marino: '#1d4ed8', celeste: '#38bdf8', cyan: '#06b6d4', turquesa: '#14b8a6',
+    verde: '#22c55e', green: '#22c55e', lima: '#84cc16', oliva: '#65a30d',
+    amarillo: '#facc15', yellow: '#facc15', dorado: '#eab308', oro: '#eab308', gold: '#eab308',
+    naranja: '#f97316', orange: '#f97316',
+    violeta: '#a855f7', morado: '#9333ea', purpura: '#9333ea', purple: '#9333ea',
+    rosa: '#ec4899', pink: '#ec4899', magenta: '#d946ef',
+    gris: '#94a3b8', gray: '#94a3b8', plateado: '#cbd5e1', plata: '#cbd5e1', silver: '#cbd5e1', cromo: '#e2e8f0',
+    marron: '#92400e', cafe: '#78350f', brown: '#92400e', bronce: '#b45309', cobre: '#c2410c', beige: '#d6d3d1'
+  };
+
+  function detectarHexColor(texto) {
+    if (!texto) return null;
+    const norm = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const [nombre, hex] of Object.entries(COLOR_MAP_REAL)) {
+      if (norm.includes(nombre)) return hex;
+    }
+    return null;
+  }
+
+  function aplicarColoresReales() {
+    document.querySelectorAll('.item-card').forEach(card => {
+      const colorEl = card.querySelector('.color-text');
+      if (!colorEl) return;
+      const hex = detectarHexColor(colorEl.textContent);
+      if (hex) {
+        card.style.setProperty('--car-accent', hex);
+        if (!colorEl.querySelector('.real-color-dot')) {
+          const dot = document.createElement('span');
+          dot.className = 'real-color-dot';
+          colorEl.prepend(dot);
+        }
+      }
+    });
+  }
+
+  const obsColores = new MutationObserver(() => aplicarColoresReales());
+  document.addEventListener('DOMContentLoaded', () => {
+    aplicarColoresReales();
+    obsColores.observe(document.body, { childList: true, subtree: true });
+  });
+
+  function toggleModoPresentacion() {
+    const activo = document.body.classList.toggle('presentacion-activa');
+    if (activo && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!activo && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('presentacion-activa')) {
+      document.body.classList.remove('presentacion-activa');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      document.body.classList.remove('presentacion-activa');
+    }
+  });
+</script>
 </body>
 </html>
