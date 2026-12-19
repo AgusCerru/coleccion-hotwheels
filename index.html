@@ -1002,6 +1002,26 @@ body.presentacion-activa .btn-exit-presentacion {
   pointer-events: none;
   z-index: 10002;
 }
+.detail-photo-wrap {
+  position: relative;
+}
+.detail-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+}
+.detail-nav.prev { left: 8px; }
+.detail-nav.next { right: 8px; }
   </style>
 </head>
 <body>
@@ -1548,14 +1568,13 @@ body.presentacion-activa .btn-exit-presentacion {
       </div>
 
       <div class="modal-body">
-        <div class="detail-photo">
-          <div class="detail-photo-frame">
-            <img id="detailPhotoImg" alt="Foto del blíster" class="hidden" /><span id="detailZoomHint" class="detail-zoom-hint hidden">🔍 Tocá para ampliar</span>
-            <div id="detailPhotoEmpty" style="display:flex;flex-direction:column;align-items:center;gap:8px;color:#64748b;padding:24px;text-align:center;">
-              <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span style="font-size:12px;">Todavía no cargaste la foto de este blíster</span>
-            </div>
-          </div>
+        <div class="detail-photo detail-photo-wrap">
+  <div class="detail-photo-frame">
+    <button id="detailPrevBtn" type="button" class="detail-nav prev" aria-label="Auto anterior">‹</button>
+    <img id="detailPhotoImg" alt="Foto del blíster" class="hidden" /><span id="detailZoomHint" ...>
+    <div id="detailPhotoEmpty" ...>...</div>
+    <button id="detailNextBtn" type="button" class="detail-nav next" aria-label="Auto siguiente">›</button>
+  </div>
           <div class="detail-photo-bar">
             <label for="detailPhotoInput" class="btn btn-sky" style="cursor:pointer;">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -2806,6 +2825,21 @@ body.presentacion-activa .btn-exit-presentacion {
       updateDetailFavBtn(id);
       document.getElementById('detailModal').classList.remove('hidden');
     }
+    function stepDetailItem(delta) {
+  const list = typeof getVisibleItems === 'function' && getVisibleItems().length
+    ? getVisibleItems()
+    : (typeof getAllItems === 'function' ? getAllItems() : []);
+  if (!list.length || !state.selectedItemId) return;
+  const i = list.findIndex((x) => x.id === state.selectedItemId);
+  if (i === -1) return;
+  const next = list[(i + delta + list.length) % list.length];
+  openDetailModal(next.id);
+}
+
+const detailPrevBtn = document.getElementById('detailPrevBtn');
+const detailNextBtn = document.getElementById('detailNextBtn');
+if (detailPrevBtn) detailPrevBtn.onclick = (e) => { e.stopPropagation(); stepDetailItem(-1); };
+if (detailNextBtn) detailNextBtn.onclick = (e) => { e.stopPropagation(); stepDetailItem(1); };
 
     function closeDetailModal() { state.selectedItemId = null; document.getElementById('detailModal').classList.add('hidden'); }
     function openAddModal(prefill = '') {
