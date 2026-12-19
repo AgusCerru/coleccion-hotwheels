@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -4316,6 +4316,89 @@ function irAWishlistDesdeIA() {
     };
     btn.parentElement.appendChild(sBtn);
   }
+})();
+</script>
+<style id="hw-mobile-sync-polish">
+@media (max-width: 640px) {
+  .hw-sync-meta { font-size: 11px; opacity: .78; margin-left: 6px; white-space: nowrap; }
+  .stats-grid, .kpis, [class*="stats"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+</style>
+<script id="hw-autosync-upgrade">
+(function(){
+  const LAST_KEY = "hw_last_sync";
+  let syncTimer = null;
+  let syncing = false;
+
+  function formatHora(ts){
+    if (!ts) return "";
+    const d = new Date(Number(ts));
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderLastSync(btn){
+    if (!btn) return;
+    const ts = localStorage.getItem(LAST_KEY);
+    let badge = btn.parentElement && btn.parentElement.querySelector(".hw-sync-meta");
+    if (!badge && btn.parentElement) {
+      badge = document.createElement("span");
+      badge.className = "hw-sync-meta";
+      btn.insertAdjacentElement("afterend", badge);
+    }
+    const h = formatHora(ts);
+    if (badge) badge.textContent = h ? ("Sync " + h) : "";
+  }
+
+  function findNubeBtn(){
+    return Array.from(document.querySelectorAll("button")).find(b => b.textContent.includes("Nube"));
+  }
+
+  const origPush = window.hwSyncPush;
+  if (typeof origPush === "function") {
+    window.hwSyncPush = async function(payload){
+      if (syncing) return;
+      syncing = true;
+      try {
+        const res = await origPush(payload);
+        localStorage.setItem(LAST_KEY, String(Date.now()));
+        renderLastSync(findNubeBtn());
+        return res;
+      } finally {
+        syncing = false;
+      }
+    };
+  }
+
+  window.hwScheduleSync = function(payload){
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      if (typeof window.hwSyncPush === "function") {
+        window.hwSyncPush(Object.assign({ updatedAt: Date.now() }, payload || {}));
+      }
+    }, 2000);
+  };
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    origSetItem(k, v);
+    if (k !== "hw_sync_key" && k !== LAST_KEY && /coleccion|hotwheels|wishlist|autos/i.test(k)) {
+      window.hwScheduleSync({ sourceKey: k });
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const btn = findNubeBtn();
+    renderLastSync(btn);
+    if (btn && typeof window.hwSyncPull === "function") {
+      const prevClick = btn.onclick;
+      btn.onclick = async (ev) => {
+        if (typeof prevClick === "function") await prevClick(ev);
+        localStorage.setItem(LAST_KEY, String(Date.now()));
+        renderLastSync(findNubeBtn());
+      };
+    }
+  });
 })();
 </script>
 </body>
