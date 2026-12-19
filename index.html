@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -4276,10 +4276,75 @@ function irAWishlistDesdeIA() {
   });
 
 </script>
-<script>
+
+
+
+<style id="hw-sync-pro-styles">
+  .sync-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    vertical-align: middle;
+  }
+  .btn-sync-cloud {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-sync-cloud:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.15);
+  }
+  .sync-time-badge {
+    font-size: 11px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  @media (max-width: 640px) {
+    .header-actions {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .sync-container {
+      grid-column: span 2 !important;
+      width: 100% !important;
+      display: flex !important;
+    }
+    .btn-sync-cloud {
+      flex: 1 !important;
+      justify-content: center !important;
+    }
+    .sync-time-badge {
+      white-space: nowrap !important;
+    }
+  }
+</style>
+<script id="hw-sync-pro-script">
 (function(){
   const SYNC_URL = "https://hotwheels-ia.agustin271203.workers.dev/sync";
   const KEY_STORAGE = "hw_sync_key";
+  const LAST_KEY = "hw_last_sync";
+  let syncTimer = null;
+
   function getSyncKey(ask){
     let k = localStorage.getItem(KEY_STORAGE) || "";
     if (!k && ask) {
@@ -4288,117 +4353,112 @@ function irAWishlistDesdeIA() {
     }
     return k;
   }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById("syncTimeBadge");
+    if (!badge) return;
+    const ts = localStorage.getItem(LAST_KEY);
+    if (ts) {
+      const d = new Date(Number(ts));
+      const hora = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      badge.innerHTML = '<span>•</span> Sincronizado ' + hora;
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
   window.hwSyncPull = async function(ask){
     const k = getSyncKey(!!ask);
     if (!k) return null;
-    const r = await fetch(SYNC_URL, { headers: { "X-Sync-Key": k } });
-    if (!r.ok) return null;
-    return await r.json();
+    try {
+      const r = await fetch(SYNC_URL, { headers: { "X-Sync-Key": k } });
+      if (!r.ok) return null;
+      const res = await r.json();
+      localStorage.setItem(LAST_KEY, String(Date.now()));
+      updateSyncBadge();
+      return res;
+    } catch(e) {
+      console.error(e);
+      return null;
+    }
   };
+
   window.hwSyncPush = async function(payload){
     const k = getSyncKey(false);
     if (!k) return;
-    await fetch(SYNC_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Sync-Key": k },
-      body: JSON.stringify(payload || { updatedAt: Date.now() })
-    });
-  };
-  const btn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim().includes("Respaldo") && b.offsetParent !== null);
-  if (btn && btn.parentElement) {
-    const sBtn = document.createElement("button");
-    sBtn.type = "button";
-    sBtn.textContent = "☁️ Nube";
-    sBtn.className = btn.className;
-    sBtn.onclick = async () => {
-      const data = await window.hwSyncPull(true);
-      alert(data ? "Sincronizado con Cloudflare KV" : "Revisá la clave o el Worker");
-    };
-    btn.parentElement.appendChild(sBtn);
-  }
-})();
-</script>
-<style id="hw-mobile-sync-polish">
-@media (max-width: 640px) {
-  .hw-sync-meta { font-size: 11px; opacity: .78; margin-left: 6px; white-space: nowrap; }
-  .stats-grid, .kpis, [class*="stats"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-}
-</style>
-<script id="hw-autosync-upgrade">
-(function(){
-  const LAST_KEY = "hw_last_sync";
-  let syncTimer = null;
-  let syncing = false;
-
-  function formatHora(ts){
-    if (!ts) return "";
-    const d = new Date(Number(ts));
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
-
-  function renderLastSync(btn){
-    if (!btn) return;
-    const ts = localStorage.getItem(LAST_KEY);
-    let badge = btn.parentElement && btn.parentElement.querySelector(".hw-sync-meta");
-    if (!badge && btn.parentElement) {
-      badge = document.createElement("span");
-      badge.className = "hw-sync-meta";
-      btn.insertAdjacentElement("afterend", badge);
+    try {
+      await fetch(SYNC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Sync-Key": k },
+        body: JSON.stringify(payload || { updatedAt: Date.now() })
+      });
+      localStorage.setItem(LAST_KEY, String(Date.now()));
+      updateSyncBadge();
+    } catch(e) {
+      console.error(e);
     }
-    const h = formatHora(ts);
-    if (badge) badge.textContent = h ? ("Sync " + h) : "";
-  }
-
-  function findNubeBtn(){
-    return Array.from(document.querySelectorAll("button")).find(b => b.textContent.includes("Nube"));
-  }
-
-  const origPush = window.hwSyncPush;
-  if (typeof origPush === "function") {
-    window.hwSyncPush = async function(payload){
-      if (syncing) return;
-      syncing = true;
-      try {
-        const res = await origPush(payload);
-        localStorage.setItem(LAST_KEY, String(Date.now()));
-        renderLastSync(findNubeBtn());
-        return res;
-      } finally {
-        syncing = false;
-      }
-    };
-  }
+  };
 
   window.hwScheduleSync = function(payload){
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
-      if (typeof window.hwSyncPush === "function") {
-        window.hwSyncPush(Object.assign({ updatedAt: Date.now() }, payload || {}));
-      }
+      window.hwSyncPush(Object.assign({ updatedAt: Date.now() }, payload || {}));
     }, 2000);
   };
 
+  // Auto-sync al modificar datos
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(k, v){
     origSetItem(k, v);
-    if (k !== "hw_sync_key" && k !== LAST_KEY && /coleccion|hotwheels|wishlist|autos/i.test(k)) {
+    if (k !== KEY_STORAGE && k !== LAST_KEY && /coleccion|hotwheels|wishlist|autos/i.test(k)) {
       window.hwScheduleSync({ sourceKey: k });
     }
   };
 
-  window.addEventListener("DOMContentLoaded", () => {
-    const btn = findNubeBtn();
-    renderLastSync(btn);
-    if (btn && typeof window.hwSyncPull === "function") {
-      const prevClick = btn.onclick;
-      btn.onclick = async (ev) => {
-        if (typeof prevClick === "function") await prevClick(ev);
-        localStorage.setItem(LAST_KEY, String(Date.now()));
-        renderLastSync(findNubeBtn());
-      };
-    }
-  });
+  // Insertar en la barra de botones
+  function initSyncUI() {
+    const container = document.querySelector(".header-actions") || document.querySelector(".actions-bar");
+    if (!container || document.getElementById("syncContainer")) return;
+
+    const div = document.createElement("div");
+    div.id = "syncContainer";
+    div.className = "sync-container";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-sync-cloud";
+    btn.innerHTML = "☁️ Nube";
+    btn.onclick = async () => {
+      btn.style.opacity = "0.6";
+      btn.innerHTML = "☁️ Sincronizando...";
+      const data = await window.hwSyncPull(true);
+      btn.style.opacity = "1";
+      btn.innerHTML = "☁️ Nube";
+      if (data) {
+        alert("¡Colección sincronizada con éxito!");
+        location.reload();
+      } else {
+        alert("Revisá la clave de sincronización o conexión");
+      }
+    };
+
+    const badge = document.createElement("span");
+    badge.id = "syncTimeBadge";
+    badge.className = "sync-time-badge";
+    badge.style.display = "none";
+
+    div.appendChild(btn);
+    div.appendChild(badge);
+    container.appendChild(div);
+    updateSyncBadge();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSyncUI);
+  } else {
+    initSyncUI();
+  }
 })();
 </script>
 </body>
