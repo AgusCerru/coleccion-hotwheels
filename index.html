@@ -1134,6 +1134,41 @@ body.presentacion-activa .btn-exit-presentacion {
 }
 .detail-nav.prev { left: 8px; }
 .detail-nav.next { right: 8px; }
+    @media (max-width: 640px) {
+      html, body, .container, .hero {
+        max-width: 100% !important;
+        overflow-x: clip !important;
+      }
+      .hero-inner, .hero-top, .hero-actions, .kpi-grid {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .hero-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      .hero-actions > * {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .hero-actions button {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+      }
+      .kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .kpi-grid > .kpi {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow: hidden;
+      }
+    }
   </style>
 </head>
 <body>
