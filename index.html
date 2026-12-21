@@ -1608,7 +1608,8 @@ body.presentacion-activa .btn-exit-presentacion {
           <button type="button" class="col-chip" data-gq="Challenger">Challenger</button>
           <button type="button" class="col-chip" data-gq="Charger">Charger</button>
           <button type="button" class="col-chip" data-gq="F-150">F-150</button>
-          <button type="button" class="col-chip" data-gq="Alpine">Alpine / F1</button>
+          <button type="button" class="col-chip" data-gc="F1">F1</button>
+          <button type="button" class="col-chip" data-gc="Colapinto">Colapinto</button>
         </div>
       </div>
       <div id="gondolaResults"></div>
@@ -1652,7 +1653,7 @@ body.presentacion-activa .btn-exit-presentacion {
     <div>
       <h2 style="margin:0 0 6px;font-size:18px;color:#fff;">✨ Escanear / Consultar con IA</h2>
       <p style="margin:0;font-size:13px;color:#94a3b8;">
-        Subí la foto de un auto o blister, o escribí una consulta. La IA revisa tu colección de 91 autos en tiempo real.
+        Subí la foto de un auto o blister, o escribí una consulta. La IA revisa tu colección de <span data-ia-total>0</span> autos en tiempo real.
       </p>
     </div>
 
@@ -1674,7 +1675,7 @@ body.presentacion-activa .btn-exit-presentacion {
 
       <div>
 <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-  <button type="button" onclick="consultaRapidaIA('auditoria')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">📊 Auditar mis 91 autos</button>
+  <button type="button" onclick="consultaRapidaIA('auditoria')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">📊 Auditar mis <span data-ia-total>0</span> autos</button>
   <button type="button" onclick="consultaRapidaIA('caceria')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">🎯 ¿Qué buscar en cacería?</button>
   <button type="button" onclick="consultaRapidaIA('vitrina')" class="btn-secondary" style="padding:6px 12px; border-radius:8px; cursor:pointer; font-size:13px;">🖼️ Planificar pared</button>
 </div>
@@ -2372,6 +2373,25 @@ body.presentacion-activa .btn-exit-presentacion {
     const getAllItems = () => [...INITIAL_ITEMS, ...state.addedItems];
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const FORMULA_COLLECTION_ITEMS = {
+      F1: ['pk-01', 'pk-02', 'pk-03', 'pk-04', 'hw-28'],
+      Colapinto: ['pk-01', 'pk-02'],
+      'Formula E': ['hw-29', 'ot-13'],
+    };
+    const F1_SEARCH_ITEM_IDS = new Set(FORMULA_COLLECTION_ITEMS.F1);
+    function matchesSearchQuery(haystack, query, isF1Item = false) {
+      const normalizedQuery = norm(query);
+      if (/\bformula\s+1\b/.test(normalizedQuery)) {
+        const remainingQuery = normalizedQuery.replace(/\bformula\s+1\b/, '').trim();
+        if (!isF1Item && !/\bformula\s+(?:1|one)\b/.test(haystack)) return false;
+        return !remainingQuery || matchesSearchQuery(haystack, remainingQuery, isF1Item);
+      }
+      const tokens = normalizedQuery.split(' ').filter(Boolean);
+      return tokens.every((token) => {
+        if (/^\d+$/.test(token)) return new RegExp(`(?:^|\\s)${token}(?:$|\\s)`).test(haystack);
+        return haystack.includes(token);
+      });
+    }
 
     function getDuplicateMaps(items) {
       const exactCounts = {}, modelGroups = {};
@@ -2455,7 +2475,14 @@ body.presentacion-activa .btn-exit-presentacion {
       return out.length ? `<div class="meta-badges">${out.join('')}</div>` : '';
     }
 
+    function renderIATotal(total) {
+      document.querySelectorAll('[data-ia-total]').forEach((el) => {
+        el.textContent = total;
+      });
+    }
+
     function renderKPIs(items) {
+      renderIATotal(items.length);
       const hw = items.filter((i) => i.category === 'Hot Wheels').length;
       const mb = items.filter((i) => i.category === 'Matchbox').length;
       const ot = items.filter((i) => i.category === 'Maisto / Otros').length;
@@ -2547,7 +2574,7 @@ body.presentacion-activa .btn-exit-presentacion {
         if (state.onlyNoPhoto && !!state.photos[it.id]) return false;
         if (tokens.length) {
           const hay = norm(`${it.brand} ${it.model} ${getCarYear(it)} ${it.color} ${it.category} ${it.note || ''} ${it.caseCode || ''} ${it.caja || ''} ${state.notes[it.id] || ''}`);
-          if (!tokens.every((t) => hay.includes(t))) return false;
+          if (!matchesSearchQuery(hay, state.search, F1_SEARCH_ITEM_IDS.has(it.id))) return false;
         }
         return true;
       });
@@ -3428,16 +3455,18 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
     const V3_KEYS = {
       collections: 'hw_catalog_collections_v1',
       itemCols: 'hw_catalog_item_cols_v1',
+      formulaTagsMigrated: 'hw_catalog_formula_tags_migrated_v1',
     };
 
-    const DEFAULT_COLLECTIONS = ['F1 / Colapinto', 'Ferrari', 'JDM', 'Muscle Cars', 'Pickups'];
-
+    const DEFAULT_COLLECTIONS = ['F1', 'Colapinto', 'Formula E', 'Ferrari', 'JDM', 'Muscle Cars', 'Pickups'];
     function autoAssignDefaultCollections(items) {
       const map = {};
       items.forEach((it) => {
         const hay = norm(`${it.brand} ${it.model} ${it.category}`);
         const cols = [];
-        if (/formula 1|f1|colapinto|alpine|racing bulls|formula e/.test(hay)) cols.push('F1 / Colapinto');
+        Object.entries(FORMULA_COLLECTION_ITEMS).forEach(([name, ids]) => {
+          if (ids.includes(it.id)) cols.push(name);
+        });
         if (/ferrari|dino/.test(hay)) cols.push('Ferrari');
         if (/skyline|subaru|impreza|brz|toyota|gr86|corolla|mazda|rx 7|miata|787b/.test(hay)) cols.push('JDM');
         if (/mustang|shelby|gran torino|camaro|chevelle|impala|el camino|corvette|dodge|challenger|charger|dart|330|plymouth|superbird|barracuda|firebird/.test(hay)) cols.push('Muscle Cars');
@@ -3462,6 +3491,29 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
     function getItemCollections(id) {
       return state.itemCols[id] || [];
     }
+
+    function migrateFormulaCollections() {
+      state.collections = state.collections.filter((name) => name !== 'F1 / Colapinto');
+      Object.keys(FORMULA_COLLECTION_ITEMS).forEach((name) => {
+        if (!state.collections.includes(name)) state.collections.unshift(name);
+      });
+
+      if (!safeLoad(V3_KEYS.formulaTagsMigrated, false)) {
+        getAllItems().forEach((it) => {
+          const cols = new Set((state.itemCols[it.id] || []).filter((name) =>
+            name !== 'F1 / Colapinto' && !Object.prototype.hasOwnProperty.call(FORMULA_COLLECTION_ITEMS, name)
+          ));
+          Object.entries(FORMULA_COLLECTION_ITEMS).forEach(([name, ids]) => {
+            if (ids.includes(it.id)) cols.add(name);
+          });
+          state.itemCols[it.id] = [...cols];
+        });
+        safeSave(V3_KEYS.formulaTagsMigrated, true);
+      }
+      saveCollections();
+    }
+
+    migrateFormulaCollections();
 
     function toggleItemCollection(id, colName) {
       const cur = new Set(getItemCollections(id));
@@ -3678,6 +3730,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
     const gondolaInput = document.getElementById('gondolaInput');
     const gondolaClear = document.getElementById('gondolaClear');
     const gondolaResults = document.getElementById('gondolaResults');
+    let gondolaCollectionFilter = null;
 
     function renderGondola() {
       if (!gondolaInput || !gondolaResults) return;
@@ -3688,14 +3741,16 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       gondolaClear.classList.toggle('hidden', !q);
       const { exactCounts } = getDuplicateMaps(items);
       const tokens = norm(q).split(' ').filter(Boolean);
-      const matches = tokens.length
+      const matches = gondolaCollectionFilter
+        ? items.filter((it) => getItemCollections(it.id).includes(gondolaCollectionFilter))
+        : tokens.length
         ? items.filter((it) => {
             const hay = norm(`${it.brand} ${it.model} ${it.color} ${it.category} ${getItemCollections(it.id).join(' ')}`);
-            return tokens.every((t) => hay.includes(t));
+            return matchesSearchQuery(hay, q, F1_SEARCH_ITEM_IDS.has(it.id));
           })
         : items;
 
-      if (tokens.length && !matches.length) {
+      if ((tokens.length || gondolaCollectionFilter) && !matches.length) {
         gondolaResults.innerHTML = `<div class="gondola-empty">
           <div style="font-size:36px;margin-bottom:6px;">🆕</div>
           <div style="font-size:20px;font-weight:800;color:#38bdf8;margin-bottom:4px;">NO LO TENÉS</div>
@@ -3709,7 +3764,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
         return;
       }
 
-      const headerMsg = tokens.length
+      const headerMsg = tokens.length || gondolaCollectionFilter
         ? `<div style="margin-bottom:10px;font-size:14px;font-weight:700;color:#34d399;">✓ Encontrados ${matches.length} en tu colección</div>`
         : `<div style="margin-bottom:10px;font-size:12px;color:#94a3b8;">Mostrando toda tu colección (${items.length}). Empezá a escribir arriba para chequear rápido.</div>`;
 
@@ -3733,10 +3788,17 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       });
     }
 
-    gondolaInput.addEventListener('input', renderGondola);
-    gondolaClear.addEventListener('click', () => { gondolaInput.value = ''; renderGondola(); gondolaInput.focus(); });
+    gondolaInput.addEventListener('input', () => { gondolaCollectionFilter = null; renderGondola(); });
+    gondolaClear.addEventListener('click', () => { gondolaCollectionFilter = null; gondolaInput.value = ''; renderGondola(); gondolaInput.focus(); });
     document.querySelectorAll('[data-gq]').forEach((b) => {
-      b.addEventListener('click', () => { gondolaInput.value = b.getAttribute('data-gq'); renderGondola(); });
+      b.addEventListener('click', () => { gondolaCollectionFilter = null; gondolaInput.value = b.getAttribute('data-gq'); renderGondola(); });
+    });
+    document.querySelectorAll('[data-gc]').forEach((b) => {
+      b.addEventListener('click', () => {
+        gondolaCollectionFilter = b.getAttribute('data-gc');
+        gondolaInput.value = '';
+        renderGondola();
+      });
     });
 
     // === Feature 5: Comparador lado a lado ===
@@ -4282,10 +4344,11 @@ function limpiarHistorialIA() {
 function consultaRapidaIA(tipo) {
   const input = document.getElementById("iaPromptInput");
   if (!input) return;
+  const total = getAllItems().length;
   const prompts = {
-    auditoria: "Hacé una auditoría completa de mi colección de 91 autos: 1) Mi Top 10 de piezas más buscadas o cotizadas por el mercado. 2) Qué estilos, marcas o temáticas me faltan para balancear. 3) Detectá si hay repetidos o variantes muy parecidas en la lista.",
-    caceria: "Según los 91 autos que ya tengo en mi colección, recomendame qué autos o series me conviene buscar en cacería ahora en góndolas o ferias para completar temáticas (ej. F1, Porsche, clásicos, JDM) y cuáles priorizar.",
-    vitrina: "Tengo un espacio en la pared de 1.61 m x 1.10 m con rieles de canal J de PVC para colgar mis 91 autos en blíster. Sugerime una forma estética y ordenada de agruparlos y distribuirlos por temática, marca o color."
+    auditoria: `Hacé una auditoría completa de mi colección de ${total} autos: 1) Mi Top 10 de piezas más buscadas o cotizadas por el mercado. 2) Qué estilos, marcas o temáticas me faltan para balancear. 3) Detectá si hay repetidos o variantes muy parecidas en la lista.`,
+    caceria: `Según los ${total} autos que ya tengo en mi colección, recomendame qué autos o series me conviene buscar en cacería ahora en góndolas o ferias para completar temáticas (ej. F1, Porsche, clásicos, JDM) y cuáles priorizar.`,
+    vitrina: `Tengo un espacio en la pared de 1.61 m x 1.10 m con rieles de canal J de PVC para colgar mis ${total} autos en blíster. Sugerime una forma estética y ordenada de agruparlos por temática, marca o color.`
   };
   input.value = prompts[tipo] || "";
   consultarIA();
