@@ -363,6 +363,23 @@
     @media (min-width: 560px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 960px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 1220px) { .cards-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .cards-grid > * { min-width: 0; }
+      .cards-grid .item-card { border-radius: 12px; }
+      .cards-grid .photo-box { padding: 5px; }
+      .cards-grid .card-body { padding: 9px; gap: 8px; }
+      .cards-grid .card-body > *, .cards-grid .card-foot > * { min-width: 0; max-width: 100%; }
+      .cards-grid .card-brand { font-size: 9px; }
+      .cards-grid .card-model {
+        font-size: 12px; line-height: 1.25; overflow: hidden;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        overflow-wrap: anywhere;
+      }
+      .cards-grid .card-foot { gap: 6px; padding-top: 7px; }
+      .cards-grid .color-text { min-width: 0; font-size: 10px; overflow-wrap: anywhere; }
+      .cards-grid .quick-upload-btn { max-width: 100%; padding: 5px 7px; white-space: normal; font-size: 10px; }
+    }
 
     .item-card {
       cursor: pointer;
@@ -603,6 +620,50 @@
       max-height: 82vh; overflow-y: auto;
     }
     .modal-body > * { flex-shrink: 0; }
+    .scanner-dialog { max-width: 640px; }
+    .scanner-reader {
+      position: relative; width: 100%; overflow: hidden; border-radius: 14px;
+      background: #020617; border: 1px solid rgba(148,163,184,.25);
+    }
+    .scanner-reader video {
+      display: block; width: 100% !important; height: auto !important;
+      max-height: 58vh; min-height: 220px; object-fit: cover;
+    }
+    #scannerReader__dashboard_section { display: none !important; }
+    .scanner-viewfinder {
+      position: absolute; inset: 29% 11%; pointer-events: none;
+      border: 1px solid rgba(255,255,255,.25); border-radius: 12px;
+      box-shadow: 0 0 0 999px rgba(2,6,23,.12);
+    }
+    .scanner-viewfinder::before, .scanner-viewfinder::after {
+      position: absolute; inset: -2px; content: ""; border-radius: 12px;
+      background:
+        linear-gradient(#fb923c,#fb923c) left top/24px 3px no-repeat,
+        linear-gradient(#fb923c,#fb923c) left top/3px 24px no-repeat,
+        linear-gradient(#fb923c,#fb923c) right top/24px 3px no-repeat,
+        linear-gradient(#fb923c,#fb923c) right top/3px 24px no-repeat;
+    }
+    .scanner-viewfinder::after {
+      transform: rotate(180deg);
+    }
+    .scanner-hud {
+      padding: 12px; border: 1px solid var(--border-strong); border-radius: 12px;
+      background: rgba(2,6,23,.85); color: #e2e8f0; overflow-wrap: anywhere;
+    }
+    .scanner-hud[data-status="new"] { border-color: rgba(16,185,129,.65); }
+    .scanner-hud[data-status="wishlist"] { border-color: rgba(250,204,21,.7); }
+    .scanner-hud[data-status="owned"] { border-color: rgba(244,63,94,.7); }
+    .scanner-history { display: flex; flex-wrap: wrap; gap: 6px; }
+    .scanner-history button {
+      max-width: 100%; padding: 5px 8px; border: 1px solid var(--border-strong);
+      border-radius: 8px; background: var(--bg); color: #cbd5e1; font-size: 11px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .scanner-dialog { max-height: calc(100dvh - 20px); border-radius: 14px; }
+      .scanner-dialog .modal-body { padding: 12px; max-height: calc(100dvh - 92px); }
+      .scanner-reader video { min-height: 190px; max-height: 48vh; }
+    }
     .modal-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding-top: 12px; border-top: 1px solid var(--border);
@@ -1510,6 +1571,12 @@ body.presentacion-activa .btn-exit-presentacion {
       </p>
     </div>
 
+      <div>
+        <button id="btnOpenLiveScanner" type="button" class="btn btn-secondary" aria-haspopup="dialog">
+          📷 Abrir escáner en vivo
+        </button>
+      </div>
+
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div>
         <label class="field-label" for="iaImageInput">Foto del auto (opcional)</label>
@@ -1553,6 +1620,36 @@ body.presentacion-activa .btn-exit-presentacion {
 <div id="iaHistorialBox" class="hidden" style="margin-top:12px; padding:12px; border-radius:10px; background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.12); max-height:320px; overflow-y:auto;"></div>
 </section>
   </main>
+
+  <div id="liveScannerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="liveScannerTitle">
+    <div class="modal scanner-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="liveScannerTitle" style="margin:0;font-size:18px;color:#fff;">📷 Escáner en vivo</h2>
+          <p style="margin:4px 0 0;font-size:12px;color:var(--text-muted);">Enfocá el código o el blíster. La cámara se apaga al cerrar.</p>
+        </div>
+        <button id="btnCloseLiveScanner" type="button" aria-label="Cerrar escáner" style="padding:6px;border-radius:8px;color:#94a3b8;">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="scanner-stage" style="position:relative;">
+          <div id="scannerReader" class="scanner-reader" aria-label="Vista de la cámara"></div>
+          <div class="scanner-viewfinder" aria-hidden="true"></div>
+        </div>
+        <div id="scannerCode" role="status" aria-live="polite" style="font-size:12px;color:#cbd5e1;">Código detectado: ninguno</div>
+        <div id="scannerStatus" role="status" aria-live="polite" style="font-size:12px;color:#94a3b8;">Preparando cámara…</div>
+        <button id="btnScanWithAI" type="button" class="btn btn-primary" style="width:100%;min-height:50px;font-size:16px;font-weight:800;" disabled>
+          ✨ Escanear con IA
+        </button>
+        <div id="scannerResult" class="scanner-hud hidden" aria-live="polite"></div>
+        <div>
+          <div style="margin-bottom:6px;font-size:11px;font-weight:700;color:#94a3b8;">Últimos escaneos de esta sesión</div>
+          <div id="scannerHistory" class="scanner-history"><span style="font-size:11px;color:#64748b;">Todavía no hay escaneos.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Detail Modal -->
   <div id="detailModal" class="modal-backdrop hidden">
@@ -1747,6 +1844,7 @@ body.presentacion-activa .btn-exit-presentacion {
           <div id="lbMeta" class="lb-meta"></div>
         </aside>
       </div>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script>
     const INITIAL_ITEMS = [
       // 1. Hot Wheels (76)
@@ -4125,6 +4223,267 @@ function irAWishlistDesdeIA() {
   );
   if (wlBtn) wlBtn.click();
 }
+
+const scannerModal = document.getElementById("liveScannerModal");
+const scannerCodeEl = document.getElementById("scannerCode");
+const scannerStatusEl = document.getElementById("scannerStatus");
+const scannerResultEl = document.getElementById("scannerResult");
+const scannerHistoryEl = document.getElementById("scannerHistory");
+const scanWithAiBtn = document.getElementById("btnScanWithAI");
+let liveQrScanner = null;
+let scannerStarting = false;
+let scannerCloseRequested = false;
+let detectedScannerCode = "";
+let scannerReturnFocus = null;
+const liveScannerHistory = [];
+
+function setScannerStatus(message, isError) {
+  scannerStatusEl.textContent = message;
+  scannerStatusEl.style.color = isError ? "#fca5a5" : "#94a3b8";
+}
+
+function renderScannerHud({ response, code, status, match, error }) {
+  scannerResultEl.replaceChildren();
+  scannerResultEl.dataset.status = status || "";
+  scannerResultEl.classList.remove("hidden");
+
+  const heading = document.createElement("strong");
+  heading.style.display = "block";
+  heading.style.marginBottom = "5px";
+  heading.textContent = error || (status === "owned" ? "🔴 Repetido — ya está en tu colección" :
+    status === "wishlist" ? "🟡 Está en tu Wishlist" : "🟢 Nuevo — no aparece en tu colección");
+  scannerResultEl.appendChild(heading);
+
+  if (code) {
+    const codeLine = document.createElement("div");
+    codeLine.style.fontSize = "11px";
+    codeLine.style.color = "#94a3b8";
+    codeLine.textContent = `Código: ${code}`;
+    scannerResultEl.appendChild(codeLine);
+  }
+  if (match) {
+    const matchLine = document.createElement("div");
+    matchLine.style.marginTop = "4px";
+    matchLine.style.fontSize = "12px";
+    matchLine.textContent = `${match.brand || ""} ${match.model || ""}`.trim();
+    scannerResultEl.appendChild(matchLine);
+  }
+  if (response) {
+    const responseText = document.createElement("div");
+    responseText.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,.2);font-size:12px;line-height:1.45;white-space:pre-wrap;";
+    responseText.textContent = response;
+    scannerResultEl.appendChild(responseText);
+  }
+}
+
+function matchScannerResult(response) {
+  const normalizedResponse = norm(response);
+  const matches = (items) => items.find((item) => {
+    const model = norm(item.model);
+    return model.length >= 5 && normalizedResponse.includes(model);
+  });
+  const owned = matches(getAllItems());
+  if (owned) return { status: "owned", match: owned };
+  const wishlist = matches(state.wishlist);
+  if (wishlist) return { status: "wishlist", match: wishlist };
+  return { status: "new", match: null };
+}
+
+function renderScannerHistory() {
+  scannerHistoryEl.replaceChildren();
+  if (!liveScannerHistory.length) {
+    const empty = document.createElement("span");
+    empty.style.cssText = "font-size:11px;color:#64748b;";
+    empty.textContent = "Todavía no hay escaneos.";
+    scannerHistoryEl.appendChild(empty);
+    return;
+  }
+
+  liveScannerHistory.forEach((entry, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${index + 1}. ${entry.match ? entry.match.model : entry.code || "Sin código"}`;
+    button.title = `${entry.match ? entry.match.model : "Resultado"} — ${entry.code || "Sin código"}`;
+    button.addEventListener("click", () => {
+      renderScannerHud(entry);
+      setScannerStatus("Resultado anterior del historial de esta sesión.");
+    });
+    scannerHistoryEl.appendChild(button);
+  });
+}
+
+async function stopLiveScanner() {
+  const scanner = liveQrScanner;
+  const cameraTracks = Array.from(document.querySelectorAll("#scannerReader video"))
+    .flatMap((video) => video.srcObject && typeof video.srcObject.getTracks === "function"
+      ? video.srcObject.getTracks()
+      : []);
+  let stopError = null;
+  if (scanner && scanner.isScanning) {
+    try {
+      await scanner.stop();
+    } catch (error) {
+      stopError = error;
+    }
+  }
+  cameraTracks.forEach((track) => track.stop());
+  if (scanner) {
+    try {
+      scanner.clear();
+    } catch (error) {
+      if (!stopError) stopError = error;
+    }
+  }
+  liveQrScanner = null;
+  scanWithAiBtn.disabled = true;
+  if (stopError) setScannerStatus(`No se pudo cerrar el escáner correctamente: ${stopError.message}`, true);
+}
+
+async function openLiveScanner() {
+  scannerReturnFocus = document.activeElement;
+  scannerModal.classList.remove("hidden");
+  document.getElementById("btnCloseLiveScanner").focus();
+  scannerCloseRequested = false;
+  scannerResultEl.classList.add("hidden");
+  detectedScannerCode = "";
+  scannerCodeEl.textContent = "Código detectado: ninguno";
+  scanWithAiBtn.disabled = true;
+
+  if (typeof Html5Qrcode === "undefined") {
+    setScannerStatus("No se pudo cargar html5-qrcode. Revisá la conexión e intentá de nuevo.", true);
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setScannerStatus("La cámara requiere un contexto seguro (HTTPS) y permisos del navegador.", true);
+    return;
+  }
+  if (liveQrScanner || scannerStarting) return;
+
+  scannerStarting = true;
+  setScannerStatus("Solicitando permiso para usar la cámara trasera…");
+  const supported = window.Html5QrcodeSupportedFormats || {};
+  const formatsToSupport = [
+    supported.QR_CODE, supported.EAN_13, supported.EAN_8,
+    supported.UPC_A, supported.UPC_E, supported.CODE_128,
+    supported.CODE_39, supported.ITF, supported.DATA_MATRIX
+  ].filter((format) => format !== undefined);
+
+  try {
+    liveQrScanner = new Html5Qrcode("scannerReader", { verbose: false, formatsToSupport });
+    await liveQrScanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: (width, height) => ({
+          width: Math.max(140, Math.floor(width * 0.78)),
+          height: Math.max(100, Math.floor(height * 0.42))
+        })
+      },
+      (decodedText, decodedResult) => {
+        const code = String(decodedText || "").trim();
+        if (!code) return;
+        const changed = code !== detectedScannerCode;
+        detectedScannerCode = code;
+        const format = decodedResult && decodedResult.result && decodedResult.result.format
+          ? decodedResult.result.format.formatName
+          : "";
+        scannerCodeEl.textContent = `Código detectado${format ? ` (${format})` : ""}: ${code}`;
+        scanWithAiBtn.disabled = false;
+        setScannerStatus("Código listo. También podés escanear el blíster con IA.");
+        if (changed && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate(50); } catch (error) { console.debug("Vibración no disponible.", error); }
+        }
+      },
+      () => {}
+    );
+    if (scannerCloseRequested) {
+      await stopLiveScanner();
+      return;
+    }
+    scanWithAiBtn.disabled = false;
+    setScannerStatus("Cámara activa. Alineá el código o el blíster con el visor.");
+  } catch (error) {
+    liveQrScanner = null;
+    setScannerStatus(`No se pudo iniciar la cámara: ${error.message || error}. Verificá el permiso y que la página esté en HTTPS.`, true);
+  } finally {
+    scannerStarting = false;
+    if (scannerCloseRequested && scannerReturnFocus && typeof scannerReturnFocus.focus === "function") scannerReturnFocus.focus();
+  }
+}
+
+async function closeLiveScanner() {
+  scannerCloseRequested = true;
+  scannerModal.classList.add("hidden");
+  if (scannerStarting) return;
+  await stopLiveScanner();
+  if (scannerReturnFocus && typeof scannerReturnFocus.focus === "function") scannerReturnFocus.focus();
+}
+
+async function scanCurrentFrameWithAI() {
+  const video = document.querySelector("#scannerReader video");
+  if (!video || !video.videoWidth || !video.videoHeight) {
+    setScannerStatus("La cámara todavía no está lista para capturar una imagen.", true);
+    return;
+  }
+  scanWithAiBtn.disabled = true;
+  setScannerStatus("Analizando el blíster con IA…");
+
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageBase64 = canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+    const prompt = [
+      "Identificá el auto o blíster Hot Wheels de la imagen y decime marca, modelo, color y detalles visibles.",
+      detectedScannerCode ? `Código de barras/QR detectado: ${detectedScannerCode}. Usalo como dato adicional para identificarlo.` : "No se detectó un código de barras o QR.",
+      "Indicá también si parece estar en mi colección o wishlist según el contexto."
+    ].join("\n");
+    const response = await fetch(WORKER_IA_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        imageBase64,
+        mimeType: "image/jpeg",
+        images: [{ base64: imageBase64, mimeType: "image/jpeg" }],
+        coleccion: buildColeccionContext()
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `El Worker respondió HTTP ${response.status}.`);
+    if (!data.respuesta) throw new Error(data.error || "El Worker no devolvió una identificación.");
+
+    const result = matchScannerResult(data.respuesta);
+    const entry = {
+      response: data.respuesta,
+      code: detectedScannerCode,
+      status: result.status,
+      match: result.match,
+      error: ""
+    };
+    liveScannerHistory.unshift(entry);
+    liveScannerHistory.splice(5);
+    renderScannerHud(entry);
+    renderScannerHistory();
+    setScannerStatus("Análisis listo.");
+  } catch (error) {
+    renderScannerHud({ error: `No se pudo completar el análisis: ${error.message}`, code: detectedScannerCode });
+    setScannerStatus("Error al consultar el Worker.", true);
+  } finally {
+    scanWithAiBtn.disabled = !liveQrScanner || !liveQrScanner.isScanning;
+  }
+}
+
+document.getElementById("btnOpenLiveScanner").addEventListener("click", openLiveScanner);
+document.getElementById("btnCloseLiveScanner").addEventListener("click", closeLiveScanner);
+document.getElementById("btnScanWithAI").addEventListener("click", scanCurrentFrameWithAI);
+scannerModal.addEventListener("click", (event) => {
+  if (event.target === scannerModal) closeLiveScanner();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !scannerModal.classList.contains("hidden")) closeLiveScanner();
+});
 
   </script>
   <button type="button" class="btn-exit-presentacion" onclick="toggleModoPresentacion()">
