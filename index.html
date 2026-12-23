@@ -1933,7 +1933,7 @@ body.presentacion-activa .btn-exit-presentacion {
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script>
     const INITIAL_ITEMS = [
-      // 1. Hot Wheels (76)
+      // 1. Hot Wheels (103)
       { id: 'hw-01', category: 'Hot Wheels', brand: 'Alfa Romeo', model: 'Alfa Romeo GTV6 3.0', color: 'Rojo', photo: 'img/Alfa Romeo GTV6 3.0.png' },
       { id: 'hw-02', category: 'Hot Wheels', brand: 'Audi', model: 'Audi 90 Quattro', color: 'Negro / Rojo / Blanco', photo: 'img/Audi 90 quattro.png' },
       { id: 'hw-03', category: 'Hot Wheels', brand: 'Audi', model: '2019 Audi R8 Spyder', color: 'Negro', photo: 'img/2019 Audi R8 Spyder.png' },
@@ -2014,7 +2014,7 @@ body.presentacion-activa .btn-exit-presentacion {
       { id: 'mb-01', category: 'Matchbox', brand: 'Chevrolet', model: '2020 Corvette C8', color: 'Verde lima', photo: 'img/2020 Corvette C8.png' },
       { id: 'mb-02', category: 'Matchbox', brand: 'Ford', model: '2022 Ford F-150 Lightning', color: 'Celeste claro', photo: 'img/2022 Ford F-150 Lightning.png' },
       { id: 'mb-03', category: 'Matchbox', brand: 'Porsche', model: 'Porsche 911 Carrera Cabriolet', color: 'Gris metálico', photo: 'img/Porsche 911 Carrera Cabriolet.png' },
-      // 3. Maisto / Otros (13)
+      // 3. Maisto / Otros (14)
       { id: 'ot-01', category: 'Maisto / Otros', brand: 'Adventure Force', model: '2013 Ford Mustang Boss 302', color: 'Rojo con franjas negras', photo: 'img/2013 Ford Mustang Boss 302.png' },
       { id: 'ot-02', category: 'Maisto / Otros', brand: 'Go Speed Metal', model: 'Corvette Stingray Convertible', color: 'Azul metálico', photo: 'img/Go Speed Metal Auto Metálico Azul.png' },
       { id: 'ot-03', category: 'Maisto / Otros', brand: 'Go Speed Metal', model: 'Lamborghini Aventador Coupé', color: 'Negro brillante / Antracita', photo: 'img/Lamborghini Aventador Coupé.png' },
@@ -2028,16 +2028,76 @@ body.presentacion-activa .btn-exit-presentacion {
       { id: 'ot-11', category: 'Maisto / Otros', brand: 'Pull-Back', model: 'Stock Car #1', color: 'Rojo / Amarillo / Negro', photo: 'img/Die-Cast Car Pull Back 13 Meteor Flare.png' },
       { id: 'ot-12', category: 'Maisto / Otros', brand: 'Pull-Back', model: 'Stock Car #2', color: 'Azul / Blanco / Rojo', photo: 'img/Die-Cast Car Pull Back 19 Meteor Speed.png' },
       { id: 'ot-13', category: 'Maisto / Otros', brand: 'Ultrax', model: 'Pack Ultrax de 3 autos (Fórmula E, Hyper Racer, Porsche 911 GT3 RS)', color: 'Varios', photo: 'img/Ultrax Racers Collection 3-Pack.png' },
-      // 4. Packs Especiales y 1:43 (5)
+      // 4. Packs Especiales y 1:43 (6)
       { id: 'pk-01', category: 'Packs Especiales y 1:43', brand: 'Alpine (Bburago)', model: 'Alpine A525 (Bburago 1:43 - Franco Colapinto - Brasil Edition)', color: 'Rosa / Azul / Negro', photo: 'img/Bburago Alpine A525 Franco Colapinto 1-43.png' },
       { id: 'pk-02', category: 'Packs Especiales y 1:43', brand: "Alpine / McDonald's", model: "Alpine (Colaboración McDonald's - Franco Colapinto / F1)", color: 'Azul / Rosa', photo: "img/BWT Alpine F1 Team 1-43 McDonald's.png" },
       { id: 'pk-03', category: 'Packs Especiales y 1:43', brand: 'FIA Formula 1', model: 'Pack 5 Autos (Edición 2024: McLaren, Alpine, Racing Bulls, Kick Sauber, Haas)', color: 'Varios', photo: 'img/Hot Wheels Formula 1 2024 5-Pack.png' },
       { id: 'pk-04', category: 'Packs Especiales y 1:43', brand: 'FIA Formula 1', model: 'Pack 5 Autos (Edición 2025: Red Bull, Mercedes, Alpine, Haas, Williams)', color: 'Varios', photo: 'img/Hot Wheels Formula 1 2025 5-Pack.png' },
       { id: 'pk-05', category: 'Packs Especiales y 1:43', brand: 'Hot Wheels', model: 'Pack 5 Autos Fast & Furious (Plymouth Barracuda, Dodge Charger, Chevrolet Chevelle SS, Nissan Skyline GT-R, Porsche 911 GT3 RS)', color: 'Varios', photo: 'img/Hot Wheels Fast & Furious 5-Pack.png' },
-  
+      { id: 'hw-77', category: 'Hot Wheels', brand: 'Pontiac', model: "'06 Pontiac GTO", color: 'Rojo / Negro', photo: "img/'06 Pontiac GTO.png" },
+      { id: 'hw-78', category: 'Hot Wheels', brand: 'Mercedes-Benz', model: "'19 Mercedes-Benz A-Class", color: 'Negro', photo: "img/'19 Mercedes-Benz A-Class.png" },
+      { id: 'hw-79', category: 'Hot Wheels', brand: 'Toyota', model: "'20 Toyota GR Supra", color: 'Gris plata', photo: "img/'20 Toyota GR Supra.png" },
+      { id: 'hw-80', category: 'Hot Wheels', brand: 'Chevrolet', model: "'68 Corvette - Gas Monkey Garage", color: 'Verde / Negro', photo: "img/'68 Corvette - Gas Monkey Garage.png" },
+      { id: 'hw-81', category: 'Hot Wheels', brand: 'Toyota', model: "'82 Toyota Supra", color: 'Gris plata', photo: "img/'82 Toyota Supra.png" },
+      { id: 'hw-82', category: 'Hot Wheels', brand: 'Bentley', model: '2018 Bentley Continental GT3', color: 'Amarillo / Negro', photo: 'img/2018 Bentley Continental GT3.png' },
+      { id: 'hw-83', category: 'Hot Wheels', brand: 'Honda', model: '2018 Honda Civic Type R Azul', color: 'Azul', photo: 'img/2018 Honda Civic Type R Azul.png' },
+      { id: 'hw-84', category: 'Hot Wheels', brand: 'Honda', model: '2018 Honda Civic Type R', color: 'Blanco', photo: 'img/2018 Honda Civic Type R.png' },
+      { id: 'hw-85', category: 'Hot Wheels', brand: 'Aston Martin', model: '2024 Aston Martin Vantage GT3', color: 'Turquesa / Negro', photo: 'img/2024 Aston Martin Vantage GT3.png' },
+      { id: 'hw-86', category: 'Hot Wheels', brand: 'Alfa Romeo', model: 'Alfa Romeo Giulia TI Super', color: 'Verde oliva', photo: 'img/Alfa Romeo Giulia TI Super.png' },
+      { id: 'hw-87', category: 'Hot Wheels', brand: 'Aston Martin', model: 'Aston Martin Aramco Formula One Team', color: 'Verde oscuro / Negro', photo: 'img/Aston Martin Aramco Formula One Team.png' },
+      { id: 'hw-88', category: 'Hot Wheels', brand: 'Audi', model: 'Audi RS e-tron GT', color: 'Gris oscuro', photo: 'img/Audi RS e-tron GT.png' },
+      { id: 'pk-06', category: 'Packs Especiales y 1:43', brand: 'Bburago / Oracle Red Bull Racing', model: 'Bburago Oracle Red Bull Racing RB21 Max Verstappen', color: 'Azul marino / Rojo / Amarillo', photo: 'img/Bburago Oracle Red Bull Racing RB21 Max Verstappen.png' },
+      { id: 'hw-89', category: 'Hot Wheels', brand: 'Alpine', model: 'BWT Alpine Formula One Team #43 Premium', color: 'Azul / Rosa / Negro', photo: 'img/BWT Alpine Formula One Team %2343 Premium.png' },
+      { id: 'ot-14', category: 'Maisto / Otros', brand: 'Clase Slot Mini', model: 'Clase Slot Mini Guri Martinez #1', color: 'Negro / Amarillo', photo: 'img/Clase Slot Mini Guri Martinez %231.png' },
+      { id: 'hw-90', category: 'Hot Wheels', brand: 'Datsun', model: 'Datsun 240Z', color: 'Blanco / Verde', photo: 'img/Datsun 240Z.png' },
+      { id: 'hw-91', category: 'Hot Wheels', brand: 'Ferrari', model: 'Dino 206 GT Amarillo', color: 'Amarillo', photo: 'img/Dino 206 GT Amarillo.png' },
+      { id: 'hw-92', category: 'Hot Wheels', brand: 'Ferrari', model: 'Ferrari 365 GTB4 Competizione', color: 'Blanco / Azul / Rojo', photo: 'img/Ferrari 365 GTB4 Competizione.png' },
+      { id: 'hw-93', category: 'Hot Wheels', brand: 'Ferrari', model: 'Ferrari F2004', color: 'Rojo', photo: 'img/Ferrari F2004.png' },
+      { id: 'hw-94', category: 'Hot Wheels', brand: 'Ferrari', model: 'Ferrari F40 Competizione', color: 'Negro / Blanco', photo: 'img/Ferrari F40 Competizione.png' },
+      { id: 'hw-95', category: 'Hot Wheels', brand: 'Ferrari', model: 'Ferrari SF90 Stradale Gris', color: 'Gris', photo: 'img/Ferrari SF90 Stradale Gris.png' },
+      { id: 'hw-96', category: 'Hot Wheels', brand: 'Ford', model: 'Ford Mustang GTD (1)', color: 'Azul oscuro', photo: 'img/Ford Mustang GTD (1).png' },
+      { id: 'hw-97', category: 'Hot Wheels', brand: 'Gordon Murray Automotive', model: 'Gordon Murray Automotive T.33', color: 'Verde turquesa', photo: 'img/Gordon Murray Automotive T.33.png' },
+      { id: 'hw-98', category: 'Hot Wheels', brand: 'McLaren', model: 'McLaren Formula 1 Team', color: 'Naranja / Azul oscuro', photo: 'img/McLaren Formula 1 Team.png' },
+      { id: 'hw-99', category: 'Hot Wheels', brand: 'McLaren', model: 'McLaren W1', color: 'Naranja', photo: 'img/McLaren W1.png' },
+      { id: 'hw-100', category: 'Hot Wheels', brand: 'Nissan', model: 'Nissan Skyline GT-R (BCNR33)', color: 'Negro', photo: 'img/Nissan Skyline GT-R (BCNR33).png' },
+      { id: 'hw-101', category: 'Hot Wheels', brand: 'Transformers', model: 'Optimus Prime', color: 'Rojo / Azul / Gris', photo: 'img/Optimus Prime.png' },
+      { id: 'hw-102', category: 'Hot Wheels', brand: 'Red Bull Racing', model: 'Oracle Red Bull Racing', color: 'Azul / Rojo / Amarillo', photo: 'img/Oracle Red Bull Racing.png' },
+      { id: 'hw-103', category: 'Hot Wheels', brand: 'Porsche', model: 'Porsche 911 Turbo Cabriolet', color: 'Blanco', photo: 'img/Porsche 911 Turbo Cabriolet.png' },
     ];
 
     const EMBEDDED_PHOTOS = {"hw-01":"img/Alfa Romeo GTV6 3.0.png","hw-02":"img/Audi 90 quattro.png","hw-03":"img/2019 Audi R8 Spyder.png","hw-04":"img/BMW 635 CSi.png","hw-05":"img/Cadillac Celestiq.png","hw-06":"img/'59 Chevy Impala.png","hw-07":"img/'64 Impala.png","hw-08":"img/'76 Chevy Chevette.png","hw-09":"img/Custom '11 Camaro.png","hw-10":"img/'18 COPO Camaro SS.png","hw-11":"img/'18 Camaro SS.png","hw-12":"img/'80 El Camino.png","hw-13":"img/Corvette Grand Sport.png","hw-14":"img/64 Dodge 330.png","hw-15":"img/64 Dodge 330 (2).png","hw-16":"img/'68 Dodge Dart.png","hw-17":"img/'69 Dodge Charger Daytona.png","hw-18":"img/'70 Dodge Hemi Challenger.png","hw-19":"img/'70 Dodge Hemi Challenger Verde.png","hw-20":"img/70 Dodge Hemi Challenger.png","hw-21":"img/74 Brazilian Dodge Charger.png","hw-22":"img/'20 Dodge Charger Hellcat.png","hw-23":"img/Dodge Challenger Drift Car.png","hw-24":"img/Ferrari 12Cilindri.png","hw-25":"img/Ferrari SF90 Stradale Negro.png","hw-26":"img/Ferrari SF90 Stradale.png","hw-27":"img/Dino 206 GT.png","hw-28":"img/Visa Cash App Racing Bulls Formula One Team.png","hw-29":"img/Formula E Gen3.png","hw-30":"img/Ford F-150 Lightning Supertruck.png","hw-31":"img/Ford GT.png","hw-32":"img/Ford Mustang GTD.png","hw-33":"img/Ford Mustang Mach-E 1400 Blanco.png","hw-34":"img/Ford Mustang Mach-E 1400.png","hw-35":"img/Ford Shelby GT350R.png","hw-36":"img/'68 Shelby GT500.png","hw-37":"img/2020 Ford Mustang Shelby GT500.png","hw-38":"img/'92 Ford Mustang.png","hw-39":"img/'99 Ford F-150 SVT Lightning.png","hw-40":"img/'99 Ford F-150 SVT Lightning Negro.png","hw-41":"img/'72 Ford Gran Torino Sport.png","hw-42":"img/'22 Ford Maverick Custom.png","hw-43":"img/Bounce N Bass.png","hw-44":"img/Layin' Lowrider.png","hw-45":"img/Purple Passion.png","hw-46":"img/Track Ripper.png","hw-47":"img/Custom Kia EV6.png","hw-48":"img/'16 Lamborghini Centenario Roadster.png","hw-49":"img/Lamborghini Huracán Sterrato.png","hw-50":"img/'64 Lincoln Continental.png","hw-51":"img/Mazda 787B.png","hw-52":"img/'95 Mazda RX-7 Drift.png","hw-53":"img/Mazda MX-5 Miata.png","hw-54":"img/McLaren F1.png","hw-55":"img/Mercedes-Benz 500 E.png","hw-56":"img/Mercedes-Benz CLA HW.png","hw-57":"img/Nissan Skyline GT-R (R32).png","hw-58":"img/Pagani Utopia.png","hw-59":"img/Peugeot 9X8 Hypercar.png","hw-60":"img/'70 Plymouth Superbird.png","hw-61":"img/1970 Pontiac Firebird.png","hw-62":"img/'73 Pontiac Firebird.png","hw-63":"img/96 Porsche Carrera.png","hw-64":"img/Porsche 911 Carrera T.png","hw-65":"img/Porsche 911 GT3.png","hw-66":"img/2020 Ram 1500 Rebel.png","hw-67":"img/'98 Subaru Impreza 22B-STi Version.png","hw-68":"img/Subaru BRZ.png","hw-69":"img/Toyota GR86 Cup.png","hw-70":"img/Toyota GR86 Cup (1).png","mb-01":"img/2020 Corvette C8.png","mb-02":"img/2022 Ford F-150 Lightning.png","mb-03":"img/Porsche 911 Carrera Cabriolet.png","ot-01":"img/2013 Ford Mustang Boss 302.png","ot-02":"img/Go Speed Metal Auto Metálico Azul.png","ot-03":"img/Lamborghini Aventador Coupé.png","ot-04":"img/2009 Ford F-150 SVT Raptor.png","ot-05":"img/2016 Chevrolet Camaro SS.png","ot-06":"img/2021 Toyota Corolla.png","ot-07":"img/Go Speed Metal Auto Metálico Negro.png","ot-08":"img/Lamborghini Terzo Millennio.png","ot-09":"img/Zuru Metal Machines Toxic.png","ot-10":"img/Zuru Metal Machines White Fang.png","ot-11":"img/Die-Cast Car Pull Back 13 Meteor Flare.png","ot-12":"img/Die-Cast Car Pull Back 19 Meteor Speed.png","ot-13":"img/Ultrax Racers Collection 3-Pack.png","pk-01":"img/Bburago Alpine A525 Franco Colapinto 1-43.png","pk-02":"img/BWT Alpine F1 Team 1-43 McDonald's.png","pk-03":"img/Hot Wheels Formula 1 2024 5-Pack.png","pk-04":"img/Hot Wheels Formula 1 2025 5-Pack.png","pk-05":"img/Hot Wheels Fast & Furious 5-Pack.png","hw-71":"img/HW - 96 Dodge Viper GTS - Negro.png","hw-72":"img/HW - 71 Lamborghini Miura SV - Violeta metálico.png","hw-73":"img/HW - 68 Corvette Gas Monkey Garage - Dorado metalizado.png","hw-74":"img/HW - 2024 Aston Martin Vantage GT3 - Blanco.png","hw-75":"img/HW - 1963 Ford Galaxie - Azul metálico.png","hw-76":"img/HW - 16 Cadillac ATS-V R - Gris plata.png"};
+
+    Object.assign(EMBEDDED_PHOTOS, {
+      'hw-77': "img/'06 Pontiac GTO.png",
+      'hw-78': "img/'19 Mercedes-Benz A-Class.png",
+      'hw-79': "img/'20 Toyota GR Supra.png",
+      'hw-80': "img/'68 Corvette - Gas Monkey Garage.png",
+      'hw-81': "img/'82 Toyota Supra.png",
+      'hw-82': 'img/2018 Bentley Continental GT3.png',
+      'hw-83': 'img/2018 Honda Civic Type R Azul.png',
+      'hw-84': 'img/2018 Honda Civic Type R.png',
+      'hw-85': 'img/2024 Aston Martin Vantage GT3.png',
+      'hw-86': 'img/Alfa Romeo Giulia TI Super.png',
+      'hw-87': 'img/Aston Martin Aramco Formula One Team.png',
+      'hw-88': 'img/Audi RS e-tron GT.png',
+      'pk-06': 'img/Bburago Oracle Red Bull Racing RB21 Max Verstappen.png',
+      'hw-89': 'img/BWT Alpine Formula One Team %2343 Premium.png',
+      'ot-14': 'img/Clase Slot Mini Guri Martinez %231.png',
+      'hw-90': 'img/Datsun 240Z.png',
+      'hw-91': 'img/Dino 206 GT Amarillo.png',
+      'hw-92': 'img/Ferrari 365 GTB4 Competizione.png',
+      'hw-93': 'img/Ferrari F2004.png',
+      'hw-94': 'img/Ferrari F40 Competizione.png',
+      'hw-95': 'img/Ferrari SF90 Stradale Gris.png',
+      'hw-96': 'img/Ford Mustang GTD (1).png',
+      'hw-97': 'img/Gordon Murray Automotive T.33.png',
+      'hw-98': 'img/McLaren Formula 1 Team.png',
+      'hw-99': 'img/McLaren W1.png',
+      'hw-100': 'img/Nissan Skyline GT-R (BCNR33).png',
+      'hw-101': 'img/Optimus Prime.png',
+      'hw-102': 'img/Oracle Red Bull Racing.png',
+      'hw-103': 'img/Porsche 911 Turbo Cabriolet.png',
+    });
 
     const DEFAULT_WISHLIST = [
   {
@@ -2374,8 +2434,8 @@ body.presentacion-activa .btn-exit-presentacion {
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const FORMULA_COLLECTION_ITEMS = {
-      F1: ['pk-01', 'pk-02', 'pk-03', 'pk-04', 'hw-28'],
-      Colapinto: ['pk-01', 'pk-02'],
+      F1: ['pk-01', 'pk-02', 'pk-03', 'pk-04', 'hw-28', 'hw-87', 'pk-06', 'hw-89', 'hw-98', 'hw-102'],
+      Colapinto: ['pk-01', 'pk-02', 'hw-89'],
       'Formula E': ['hw-29', 'ot-13'],
     };
     const F1_SEARCH_ITEM_IDS = new Set(FORMULA_COLLECTION_ITEMS.F1);
@@ -3468,8 +3528,8 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
           if (ids.includes(it.id)) cols.push(name);
         });
         if (/ferrari|dino/.test(hay)) cols.push('Ferrari');
-        if (/skyline|subaru|impreza|brz|toyota|gr86|corolla|mazda|rx 7|miata|787b/.test(hay)) cols.push('JDM');
-        if (/mustang|shelby|gran torino|camaro|chevelle|impala|el camino|corvette|dodge|challenger|charger|dart|330|plymouth|superbird|barracuda|firebird/.test(hay)) cols.push('Muscle Cars');
+        if (/skyline|datsun|subaru|impreza|brz|toyota|gr86|corolla|mazda|rx 7|miata|787b/.test(hay)) cols.push('JDM');
+        if (/mustang|shelby|gran torino|camaro|chevelle|impala|el camino|corvette|dodge|challenger|charger|dart|330|plymouth|superbird|barracuda|firebird|pontiac|gto/.test(hay)) cols.push('Muscle Cars');
         if (/f 150|raptor|rebel|maverick|el camino|pickup/.test(hay)) cols.push('Pickups');
         if (cols.length) map[it.id] = cols;
       });
@@ -3478,6 +3538,9 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
 
     state.collections = safeLoad(V3_KEYS.collections, DEFAULT_COLLECTIONS.slice());
     state.itemCols = safeLoad(V3_KEYS.itemCols, null) || autoAssignDefaultCollections(getAllItems());
+    Object.entries(autoAssignDefaultCollections(getAllItems())).forEach(([id, collections]) => {
+      if (!Object.prototype.hasOwnProperty.call(state.itemCols, id)) state.itemCols[id] = collections;
+    });
     state.activeCollection = 'all';
     state.compareA = 'hw-18';
     state.compareB = 'hw-19';
