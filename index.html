@@ -1353,6 +1353,11 @@ body.presentacion-activa .btn-exit-presentacion {
               <option value="Premium">Premium</option>
               <option value="Silver">Silver</option>
               <option value="Mainline">Mainline</option>
+              <option value="priceType:exacto">Compra: precio exacto</option>
+              <option value="priceType:estimado">Compra: precio estimado</option>
+              <option value="priceType:promo_lote">Compra: promo/lote</option>
+              <option value="priceType:regalo">Compra: regalo</option>
+              <option value="priceType:pendiente">Compra: precio pendiente</option>
               <option value="hasPrice">Con precio cargado</option>
             </select>
           </div>
@@ -1777,6 +1782,8 @@ body.presentacion-activa .btn-exit-presentacion {
           </div>
         </div>
 
+        <div id="detailPurchase" class="check-card hidden" style="padding:12px;"></div>
+
         <div class="check-card" style="padding:10px 12px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:700;">Vitrinas / Colecciones</span>
@@ -1933,7 +1940,7 @@ body.presentacion-activa .btn-exit-presentacion {
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script>
     const INITIAL_ITEMS = [
-      // 1. Hot Wheels (103)
+      // 1. Hot Wheels (108)
       { id: 'hw-01', category: 'Hot Wheels', brand: 'Alfa Romeo', model: 'Alfa Romeo GTV6 3.0', color: 'Rojo', photo: 'img/Alfa Romeo GTV6 3.0.png' },
       { id: 'hw-02', category: 'Hot Wheels', brand: 'Audi', model: 'Audi 90 Quattro', color: 'Negro / Rojo / Blanco', photo: 'img/Audi 90 quattro.png' },
       { id: 'hw-03', category: 'Hot Wheels', brand: 'Audi', model: '2019 Audi R8 Spyder', color: 'Negro', photo: 'img/2019 Audi R8 Spyder.png' },
@@ -2014,7 +2021,7 @@ body.presentacion-activa .btn-exit-presentacion {
       { id: 'mb-01', category: 'Matchbox', brand: 'Chevrolet', model: '2020 Corvette C8', color: 'Verde lima', photo: 'img/2020 Corvette C8.png' },
       { id: 'mb-02', category: 'Matchbox', brand: 'Ford', model: '2022 Ford F-150 Lightning', color: 'Celeste claro', photo: 'img/2022 Ford F-150 Lightning.png' },
       { id: 'mb-03', category: 'Matchbox', brand: 'Porsche', model: 'Porsche 911 Carrera Cabriolet', color: 'Gris metálico', photo: 'img/Porsche 911 Carrera Cabriolet.png' },
-      // 3. Maisto / Otros (14)
+      // 3. Maisto / Otros (15)
       { id: 'ot-01', category: 'Maisto / Otros', brand: 'Adventure Force', model: '2013 Ford Mustang Boss 302', color: 'Rojo con franjas negras', photo: 'img/2013 Ford Mustang Boss 302.png' },
       { id: 'ot-02', category: 'Maisto / Otros', brand: 'Go Speed Metal', model: 'Corvette Stingray Convertible', color: 'Azul metálico', photo: 'img/Go Speed Metal Auto Metálico Azul.png' },
       { id: 'ot-03', category: 'Maisto / Otros', brand: 'Go Speed Metal', model: 'Lamborghini Aventador Coupé', color: 'Negro brillante / Antracita', photo: 'img/Lamborghini Aventador Coupé.png' },
@@ -2064,7 +2071,251 @@ body.presentacion-activa .btn-exit-presentacion {
       { id: 'hw-102', category: 'Hot Wheels', brand: 'Red Bull Racing', model: 'Oracle Red Bull Racing', color: 'Azul / Rojo / Amarillo', photo: 'img/Oracle Red Bull Racing.png' },
       { id: 'hw-103', category: 'Hot Wheels', brand: 'Porsche', model: 'Porsche 911 Turbo Cabriolet', color: 'Blanco', photo: 'img/Porsche 911 Turbo Cabriolet.png' },
       { id: 'hw-104', category: 'Hot Wheels', brand: 'Hot Wheels', model: "'68 Mercury Cougar", color: 'Violeta metalizado con franjas rojas, naranjas y amarillas · HW Torque 6/10 · #231/250 (2026)', photo: 'img/68 Mercury Cougar.png' },
+      { id: 'hw-105', category: 'Hot Wheels', brand: 'Porsche', model: 'Porsche (modelo sin especificar)', color: 'Varios' },
+      { id: 'hw-106', category: 'Hot Wheels', brand: 'Hot Wheels', model: 'Pendiente de identificar (Mundo Feliz #1)', color: 'Varios' },
+      { id: 'hw-107', category: 'Hot Wheels', brand: 'Hot Wheels', model: 'Pendiente de identificar (Mundo Feliz #2)', color: 'Varios' },
+      { id: 'pk-07', category: 'Hot Wheels', brand: 'Hot Wheels Premium', model: 'Hot Wheels Premium - Franco Colapinto', color: 'Varios' },
+      { id: 'ot-15', category: 'Maisto / Otros', brand: 'TC', model: 'TC Gurí Martínez (Ford Falcon Dowen Pagio Mega)', color: 'Varios' },
     ];
+
+    const PURCHASE_HISTORY = [
+      {
+        date: '2023-12-27', location: null, priceType: 'exacto', brand: 'Maisto', model: '2013 Ford Mustang Boss 302',
+        notes: 'Primer auto de la colección (cumpleaños 2023)',
+        items: [{ id: 'ot-01', color: 'naranja', priceArs: 1000 }],
+      },
+      {
+        date: '2024-02-07', location: 'Juguetería', priceType: 'estimado', brand: 'Hot Wheels',
+        notes: 'Precio de referencia estimado de juguetería en febrero 2024 (~$2.500–$4.500)',
+        items: [{ id: 'hw-44', model: "Layin' Lowrider", color: 'verde', series: 'HW Slammed', priceArs: 3500 }, { id: 'hw-41', model: "'72 Ford Gran Torino Sport", color: 'naranja', series: 'Muscle Mania', priceArs: 3500 }],
+      },
+      {
+        date: '2024-02-15', dateNote: '<= 2024-02-15 (ya en la colección en foto del 15/02/2024 y cajón 28/01/2025)',
+        location: null, priceType: null,
+        items: [
+          { id: 'hw-35', brand: 'Hot Wheels', model: 'Ford Shelby GT350R', color: 'celeste', series: 'Muscle Mania', priceArs: null },
+          { id: 'hw-09', brand: 'Hot Wheels', model: "Custom '11 Camaro", color: 'azul', series: 'HW Art Cars', priceArs: null },
+          { id: 'hw-10', brand: 'Hot Wheels', model: "'18 COPO Camaro SS", color: 'blanco con capó oscuro y franjas rojas', series: 'HW Drag Strip', priceArs: null },
+          { id: 'hw-19', brand: 'Hot Wheels', model: "'70 Dodge Hemi Challenger", color: 'verde', series: 'Muscle Mania', priceArs: null },
+          { id: 'hw-23', brand: 'Hot Wheels', model: 'Dodge Challenger Drift Car', color: 'blanco/rojo', series: 'HW Drift', priceArs: null },
+          { id: 'hw-34', brand: 'Hot Wheels', model: 'Ford Mustang Mach-E 1400', color: 'azul', series: 'HW Drag Strip', priceArs: null },
+          { id: 'ot-04', brand: 'Maisto', model: '2009 Ford F-150 SVT Raptor', color: 'roja', priceArs: null },
+          { id: 'ot-05', brand: 'Maisto', model: '2016 Chevrolet Camaro SS', color: 'azul', priceArs: null },
+          { id: 'hw-57', brand: 'Hot Wheels', model: 'Nissan Skyline GT-R (R32)', color: 'blanco', series: 'HW J-Imports', priceArs: null },
+        ],
+      },
+      {
+        date: '2024-12-27', location: null, priceType: 'regalo', brand: 'Ultrax Racers', model: 'Pack de 3 Ultrax Racers',
+        lotId: '2024-12-27-ultrax-pack3', lotLabel: 'Regalo de mis papás · Pack Ultrax de 3 (27/12/2024)',
+        lotTotalArs: 0, lotSize: 3, notes: 'Regalo de mis papás (blanco, violeta oscuro y negro)',
+        items: [{ id: 'ot-13', units: 3, priceArs: 0 }],
+      },
+      {
+        date: '2026-01-25', location: null, priceType: 'exacto', brand: 'Hot Wheels', model: 'Pack 5 Formula 1 (2024)',
+        lotId: '2026-01-25-hw-f1-pack-2024', lotLabel: 'Hot Wheels Formula 1 Pack de 5 (temporada 2024) · 25/01/2026',
+        lotTotalArs: 25990, lotSize: 5, notes: 'Hot Wheels Formula 1 Pack de 5 (temporada 2024)',
+        items: [{ id: 'pk-03', units: 5, priceArs: 25990 }],
+      },
+      {
+        date: '2026-06-24', location: null, priceType: 'exacto', brand: 'Bburago', model: 'Alpine A525 Franco Colapinto',
+        notes: 'Bburago 1:43 Franco Colapinto',
+        items: [{ id: 'pk-01', scale: '1:43', model: 'Alpine A525 Franco Colapinto', priceArs: 45984.40 }],
+      },
+      {
+        date: '2026-06-25', location: null, priceType: 'exacto', brand: 'Hot Wheels', model: 'Pack 5 Formula 1 (2025)',
+        lotId: '2026-06-25-hw-f1-pack-2025', lotLabel: 'Hot Wheels Formula 1 Pack de 5 (temporada 2025) · 25/06/2026',
+        lotTotalArs: 31053.27, lotSize: 5, notes: 'Hot Wheels Formula 1 Pack de 5 (temporada 2025)',
+        items: [{ id: 'pk-04', units: 5, priceArs: 31053.27 }],
+      },
+      {
+        date: '2026-08-19', location: 'Shein', priceType: 'exacto', brand: 'Hot Wheels', model: "'18 Camaro SS",
+        notes: "Distinto al '18 COPO Camaro SS (HW Drag Strip) de la foto del 15/02/2024. Recibido el 19/08/2026.",
+        items: [{ id: 'hw-11', color: 'blanco con detalles rojos y negros (#12)', series: 'HW Torque', seriesNumber: '4/10', collectorNumber: '207/250', priceArs: 10218 }],
+      },
+      {
+        date: '2026-08-25', location: 'San Justo', priceType: 'promo_lote', brand: 'Hot Wheels',
+        lotId: '2026-08-25-dos-lotes-58k', lotLabel: 'San Justo · dos lotes de 4 (25/08/2026)',
+        lotTotalArs: 58000, lotSize: 8, lotNotes: 'Compuesto por 2 lotes de 4 autos ($30.000 + $28.000 = $58.000; promedio $7.250 c/u). No se distingue cuál grupo de 4 corresponde a $30k y cuál a $28k.',
+        items: [
+          { id: 'hw-48', model: 'Lamborghini Centenario Roadster', color: 'amarillo', priceArs: 7250 },
+          { id: 'hw-26', model: 'Ferrari SF90 Stradale', color: 'azul/celeste', priceArs: 7250 },
+          { id: 'hw-32', model: 'Ford Mustang GTD', color: 'celeste con llantas doradas', priceArs: 7250 },
+          { id: 'hw-37', model: '2020 Ford Mustang Shelby GT500', color: 'gris/plateado (#11)', priceArs: 7250 },
+          { id: 'hw-50', model: "'64 Lincoln Continental", color: 'rojo', priceArs: 7250 },
+          { id: 'hw-20', model: "'70 Dodge Hemi Challenger", color: 'negro (#70)', priceArs: 7250 },
+          { id: 'hw-25', model: 'Ferrari SF90 Stradale', color: 'negro con llantas rojas', priceArs: 7250 },
+          { id: 'hw-59', model: 'Peugeot 9X8 Hypercar', color: 'blanco/negro/amarillo', priceArs: 7250 },
+        ],
+      },
+      {
+        date: '2026-08-28', location: 'Mundo Feliz', priceType: 'promo_lote', brand: 'Hot Wheels',
+        lotId: '2026-08-28-mundo-feliz-14k', lotLabel: 'Mundo Feliz · 2 autos sin identificar (28/08/2026)',
+        lotTotalArs: 14000, lotSize: 2, lotNotes: 'Compra de 2 autitos en Mundo Feliz por $14.000 ($7.000 promedio c/u). Modelos exactos pendientes de identificar.',
+        items: [{ id: 'hw-106', model: 'Pendiente de identificar (Mundo Feliz #1)', priceArs: 7000 }, { id: 'hw-107', model: 'Pendiente de identificar (Mundo Feliz #2)', priceArs: 7000 }],
+      },
+      {
+        date: '2026-11-05', location: null, priceType: 'promo_lote', brand: 'Hot Wheels',
+        lotId: '2026-11-05-lote-18k', lotLabel: 'Lote de 3 autos por $18.000 (05/11/2026)',
+        lotTotalArs: 18000, lotSize: 3, lotNotes: 'Lote de 3 autos por $18.000 ($6.000 promedio c/u).',
+        items: [
+          { id: 'hw-18', model: "'70 Dodge Hemi Challenger", color: 'violeta metalizado', series: "HW: '70s vs. '90s", seriesNumber: '10/10', collectorNumber: '164/250', priceArs: 6000 },
+          { id: 'hw-69', model: 'Toyota GR86 Cup', color: 'bordó/granate con llantas doradas (#16)', series: 'Compact Kings', priceArs: 6000 },
+          { id: 'hw-45', model: 'Purple Passion', color: 'rosa con detalles cromados', seriesNumber: '3/5', collectorNumber: '46/250', priceArs: 6000 },
+        ],
+      },
+      {
+        date: '2026-11-08', location: 'El Mundo del Juguete (suc. 30)', priceType: 'exacto',
+        items: [{ id: 'hw-36', priceArs: 8200 }, { id: 'hw-61', priceArs: 8200 }],
+      },
+      {
+        date: '2026-11-12', location: 'Kinderland (Ramos Mejía)', priceType: 'exacto',
+        lotId: '2026-11-12-kinderland', lotLabel: 'Kinderland (Ramos Mejía) · 2 autos (12/11/2026)',
+        lotTotalArs: 15000, lotSize: 2, lotNotes: 'Total de lote calculado a partir de 2 precios verificados de $7.500 c/u.',
+        items: [{ id: 'hw-21', priceArs: 7500 }, { id: 'hw-60', priceArs: 7500 }],
+      },
+      {
+        date: '2026-11-16', location: 'Puesto de diario (esquina plaza, San Justo)', priceType: 'exacto',
+        lotId: '2026-11-16-puesto-30k', lotLabel: 'Puesto de diario · San Justo · 4 autos (16/11/2026)',
+        lotTotalArs: 30000, lotSize: 4,
+        items: [{ id: 'hw-03', priceArs: 7500 }, { id: 'hw-24', priceArs: 7500 }, { id: 'hw-28', priceArs: 7500 }, { id: 'hw-14', priceArs: 7500 }],
+      },
+      {
+        date: '2026-12-03', location: null, priceType: 'exacto',
+        items: [{ id: 'hw-64', priceArs: 7500 }, { id: 'hw-49', priceArs: 7500 }, { id: 'hw-44', priceArs: 7500 }],
+      },
+      {
+        date: '2026-12-06', location: 'El Mundo del Juguete (suc. 30)', priceType: 'exacto',
+        items: [{ id: 'hw-47', priceArs: 8200 }, { id: 'hw-38', priceArs: 8200 }, { id: 'hw-16', priceArs: 8200 }],
+      },
+      {
+        date: '2026-12-10', location: null, priceType: 'exacto',
+        items: [{ id: 'hw-04', priceArs: 7500 }, { id: 'hw-56', priceArs: 7500 }],
+      },
+      {
+        date: '2026-12-12', location: 'Carrousel', priceType: 'exacto',
+        items: [{ id: 'hw-39', priceArs: 6000 }, { id: 'hw-08', priceArs: 6000 }, { id: 'hw-05', priceArs: 6000 }],
+      },
+      {
+        date: '2026-12-16', location: 'Carrousel', priceType: 'promo_lote',
+        lotId: '2026-12-16-carrousel-38k', lotLabel: 'Carrousel · Dino + Corvette + pack Rápidos y Furiosos (16/12/2026)',
+        lotTotalArs: 38000, lotSize: 7, lotNotes: 'Referencia de $42.000 a $6.000 c/u, con descuento de $4.000; incluye pack de 5.',
+        items: [{ id: 'hw-27' }, { id: 'hw-13' }, { id: 'pk-05', units: 5 }],
+      },
+      {
+        date: '2026-12-16', location: 'ChangoMás', priceType: 'promo_lote',
+        lotId: '2026-12-16-changomas-2x1', lotLabel: 'ChangoMás · 2x1 (16/12/2026)',
+        lotTotalArs: 9000, lotSize: 2,
+        items: [{ id: 'hw-65', priceArs: 4500 }, { id: 'hw-55', priceArs: 4500 }],
+      },
+      {
+        date: '2026-12-16', location: 'Kinderland (San Justo)', priceType: 'promo_lote',
+        lotId: '2026-12-16-kinderland-40k', lotLabel: 'Kinderland (San Justo) · 5 autos (16/12/2026)',
+        lotTotalArs: 40000, lotSize: 5,
+        items: [{ id: 'hw-68', priceArs: 8000 }, { id: 'hw-53', priceArs: 8000 }, { id: 'hw-42', priceArs: 8000 }, { id: 'hw-66', priceArs: 8000 }, { id: 'hw-12', priceArs: 8000 }],
+      },
+      {
+        date: '2026-12-19', location: 'Negocio de León Gallo', priceType: 'exacto',
+        lotId: '2026-12-19-leon-gallo-45k', lotLabel: 'Negocio de León Gallo · 6 autos (19/12/2026)',
+        lotTotalArs: 45000, lotSize: 6,
+        items: [{ id: 'hw-74', priceArs: 7500 }, { id: 'hw-75', priceArs: 7500 }, { id: 'hw-73', priceArs: 7500 }, { id: 'hw-72', priceArs: 7500 }, { id: 'hw-71', priceArs: 7500 }, { id: 'hw-76', priceArs: 7500 }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'exacto',
+        items: [{ id: 'pk-07', priceArs: 30000 }, { id: 'pk-06', priceArs: 19000 }, { id: 'hw-102', priceArs: 15000 }, { id: 'hw-93', priceArs: 15000 }, { id: 'ot-15', priceArs: 15000 }, { id: 'hw-94', priceArs: 12000 }, { id: 'hw-87', priceArs: 12000 }, { id: 'hw-100', priceArs: 8500 }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'regalo',
+        items: [{ id: 'hw-80', priceArs: 0, notes: 'Regalo en puesto' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-4x40k', lotLabel: 'Expo Villa Adelina · 4x$40.000 (20/12/2026)', lotTotalArs: 40000, lotSize: 4,
+        items: [{ id: 'hw-101' }, { id: 'hw-81' }, { id: 'hw-98' }, { id: 'hw-92' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-2x24k', lotLabel: 'Expo Villa Adelina · 2x$24.000 (20/12/2026)', lotTotalArs: 24000, lotSize: 2,
+        items: [{ id: 'hw-91' }, { id: 'hw-78' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-2x17k', lotLabel: 'Expo Villa Adelina · 2x$17.000 (20/12/2026)', lotTotalArs: 17000, lotSize: 2,
+        items: [{ id: 'hw-83' }, { id: 'hw-79' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-2x12k', lotLabel: 'Expo Villa Adelina · 2x$12.000 (20/12/2026)', lotTotalArs: 12000, lotSize: 2,
+        items: [{ id: 'hw-77' }, { id: 'hw-88' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-3x15k', lotLabel: 'Expo Villa Adelina · 3x$15.000 (20/12/2026)', lotTotalArs: 15000, lotSize: 3,
+        items: [{ id: 'hw-95' }, { id: 'hw-86' }, { id: 'hw-90' }],
+      },
+      {
+        date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'promo_lote',
+        lotId: 'expo-7x36k', lotLabel: 'Expo Villa Adelina · 7x$36.000 (20/12/2026)', lotTotalArs: 36000, lotSize: 7,
+        lotNotes: '2 combos 3x$15.000 ($30.000) + 1 sobrante a $6.000',
+        items: [{ id: 'hw-96' }, { id: 'hw-99' }, { id: 'hw-82' }, { id: 'hw-97' }, { id: 'hw-105' }, { id: 'hw-84' }, { id: 'hw-85' }],
+      },
+      {
+        date: '2026-12-27', location: 'Cumpleaños', priceType: 'regalo',
+        items: [{ id: 'hw-104', priceArs: 0 }],
+      },
+    ];
+
+    PURCHASE_HISTORY.forEach((group) => {
+      group.items.forEach((purchaseItem) => {
+        const item = INITIAL_ITEMS.find((candidate) => candidate.id === purchaseItem.id);
+        if (!item) throw new Error(`Purchase history references unknown item: ${purchaseItem.id}`);
+        const { items, ...groupFields } = group;
+        const { id, ...itemFields } = purchaseItem;
+        const units = itemFields.units || 1;
+        const lotUnitPrice = group.lotTotalArs !== undefined && group.lotSize ? group.lotTotalArs / group.lotSize : undefined;
+        const sourcePrice = itemFields.priceArs;
+        const purchase = {
+          ...groupFields,
+          ...itemFields,
+          priceArs: lotUnitPrice !== undefined ? lotUnitPrice : sourcePrice,
+          units,
+        };
+        if (units > 1 && sourcePrice !== undefined && sourcePrice !== null) purchase.packagePriceArs = sourcePrice;
+        if (!item.purchases) item.purchases = [];
+        item.purchases.push(purchase);
+      });
+    });
+
+    const purchaseAudit = PURCHASE_HISTORY.reduce((audit, group) => {
+      const units = group.items.reduce((total, item) => total + (item.units || 1), 0);
+      const groupTotalArs = group.lotTotalArs !== undefined
+        ? group.lotTotalArs
+        : group.items.reduce((total, item) => total + (item.priceArs == null ? 0 : item.priceArs), 0);
+      const groupTotalCents = Math.round(groupTotalArs * 100);
+      const year = group.date.slice(0, 4);
+      audit.totalSpentCents += groupTotalCents;
+      audit.spentByYearCents[year] = (audit.spentByYearCents[year] || 0) + groupTotalCents;
+      audit.totalUnitsTracked += units;
+      audit.unitsByPriceType[String(group.priceType)] = (audit.unitsByPriceType[String(group.priceType)] || 0) + units;
+      if (group.priceType === 'regalo') audit.giftsCount += units;
+      if (groupTotalArs > 0 && group.priceType !== 'regalo' && group.priceType !== null) audit.paidUnitsWithAmount += units;
+      if (group.priceType === null) audit.pendingPriceCount += units;
+      if (group.date.startsWith('2026-11')) audit.novemberSpentCents += groupTotalCents;
+      if (group.location === 'Expo Villa Adelina') audit.expoVillaAdelinaSpentCents += groupTotalCents;
+      if (group.date.startsWith('2026-12') && group.location !== 'Expo Villa Adelina') audit.decemberExExpoSpentCents += groupTotalCents;
+      return audit;
+    }, { totalSpentCents: 0, spentByYearCents: {}, totalUnitsTracked: 0, paidUnitsWithAmount: 0, giftsCount: 0, pendingPriceCount: 0, unitsByPriceType: {}, novemberSpentCents: 0, expoVillaAdelinaSpentCents: 0, decemberExExpoSpentCents: 0 });
+    purchaseAudit.totalSpentArs = purchaseAudit.totalSpentCents / 100;
+    purchaseAudit.novemberSpentArs = purchaseAudit.novemberSpentCents / 100;
+    purchaseAudit.expoVillaAdelinaSpentArs = purchaseAudit.expoVillaAdelinaSpentCents / 100;
+    purchaseAudit.decemberExExpoSpentArs = purchaseAudit.decemberExExpoSpentCents / 100;
+    purchaseAudit.spentByYearArs = Object.fromEntries(Object.entries(purchaseAudit.spentByYearCents).map(([year, cents]) => [year, cents / 100]));
+    purchaseAudit.expoInitialEstimateDeltaArs = -3500;
+    const expectedHistoricalCents = (purchaseAudit.spentByYearCents['2023'] || 0) + (purchaseAudit.spentByYearCents['2024'] || 0);
+    purchaseAudit.historical2023And2024SpentArs = expectedHistoricalCents / 100;
+    console.info('Auditoría de compras ARS (2023-2026)', purchaseAudit, 'Diferencia Expo vs. estimación inicial de $274.000: -$3.500.');
+    if (purchaseAudit.totalSpentCents !== 75524567 || purchaseAudit.spentByYearCents['2026'] !== 74724567 || expectedHistoricalCents !== 800000 || purchaseAudit.totalUnitsTracked !== 109 || purchaseAudit.paidUnitsWithAmount !== 95 || purchaseAudit.giftsCount !== 5 || purchaseAudit.pendingPriceCount !== 9 || purchaseAudit.unitsByPriceType.exacto !== 46 || purchaseAudit.unitsByPriceType.promo_lote !== 47 || purchaseAudit.unitsByPriceType.estimado !== 2 || purchaseAudit.unitsByPriceType.regalo !== 5 || purchaseAudit.unitsByPriceType.null !== 9 || purchaseAudit.novemberSpentArs !== 79400 || purchaseAudit.decemberExExpoSpentArs !== 212100 || purchaseAudit.expoVillaAdelinaSpentArs !== 270500) {
+      throw new Error(`Purchase audit totals do not match verified totals: ${JSON.stringify(purchaseAudit)}`);
+    }
 
     const EMBEDDED_PHOTOS = {"hw-01":"img/Alfa Romeo GTV6 3.0.png","hw-02":"img/Audi 90 quattro.png","hw-03":"img/2019 Audi R8 Spyder.png","hw-04":"img/BMW 635 CSi.png","hw-05":"img/Cadillac Celestiq.png","hw-06":"img/'59 Chevy Impala.png","hw-07":"img/'64 Impala.png","hw-08":"img/'76 Chevy Chevette.png","hw-09":"img/Custom '11 Camaro.png","hw-10":"img/'18 COPO Camaro SS.png","hw-11":"img/'18 Camaro SS.png","hw-12":"img/'80 El Camino.png","hw-13":"img/Corvette Grand Sport.png","hw-14":"img/64 Dodge 330.png","hw-15":"img/64 Dodge 330 (2).png","hw-16":"img/'68 Dodge Dart.png","hw-17":"img/'69 Dodge Charger Daytona.png","hw-18":"img/'70 Dodge Hemi Challenger.png","hw-19":"img/'70 Dodge Hemi Challenger Verde.png","hw-20":"img/70 Dodge Hemi Challenger.png","hw-21":"img/74 Brazilian Dodge Charger.png","hw-22":"img/'20 Dodge Charger Hellcat.png","hw-23":"img/Dodge Challenger Drift Car.png","hw-24":"img/Ferrari 12Cilindri.png","hw-25":"img/Ferrari SF90 Stradale Negro.png","hw-26":"img/Ferrari SF90 Stradale.png","hw-27":"img/Dino 206 GT.png","hw-28":"img/Visa Cash App Racing Bulls Formula One Team.png","hw-29":"img/Formula E Gen3.png","hw-30":"img/Ford F-150 Lightning Supertruck.png","hw-31":"img/Ford GT.png","hw-32":"img/Ford Mustang GTD.png","hw-33":"img/Ford Mustang Mach-E 1400 Blanco.png","hw-34":"img/Ford Mustang Mach-E 1400.png","hw-35":"img/Ford Shelby GT350R.png","hw-36":"img/'68 Shelby GT500.png","hw-37":"img/2020 Ford Mustang Shelby GT500.png","hw-38":"img/'92 Ford Mustang.png","hw-39":"img/'99 Ford F-150 SVT Lightning.png","hw-40":"img/'99 Ford F-150 SVT Lightning Negro.png","hw-41":"img/'72 Ford Gran Torino Sport.png","hw-42":"img/'22 Ford Maverick Custom.png","hw-43":"img/Bounce N Bass.png","hw-44":"img/Layin' Lowrider.png","hw-45":"img/Purple Passion.png","hw-46":"img/Track Ripper.png","hw-47":"img/Custom Kia EV6.png","hw-48":"img/'16 Lamborghini Centenario Roadster.png","hw-49":"img/Lamborghini Huracán Sterrato.png","hw-50":"img/'64 Lincoln Continental.png","hw-51":"img/Mazda 787B.png","hw-52":"img/'95 Mazda RX-7 Drift.png","hw-53":"img/Mazda MX-5 Miata.png","hw-54":"img/McLaren F1.png","hw-55":"img/Mercedes-Benz 500 E.png","hw-56":"img/Mercedes-Benz CLA HW.png","hw-57":"img/Nissan Skyline GT-R (R32).png","hw-58":"img/Pagani Utopia.png","hw-59":"img/Peugeot 9X8 Hypercar.png","hw-60":"img/'70 Plymouth Superbird.png","hw-61":"img/1970 Pontiac Firebird.png","hw-62":"img/'73 Pontiac Firebird.png","hw-63":"img/96 Porsche Carrera.png","hw-64":"img/Porsche 911 Carrera T.png","hw-65":"img/Porsche 911 GT3.png","hw-66":"img/2020 Ram 1500 Rebel.png","hw-67":"img/'98 Subaru Impreza 22B-STi Version.png","hw-68":"img/Subaru BRZ.png","hw-69":"img/Toyota GR86 Cup.png","hw-70":"img/Toyota GR86 Cup (1).png","mb-01":"img/2020 Corvette C8.png","mb-02":"img/2022 Ford F-150 Lightning.png","mb-03":"img/Porsche 911 Carrera Cabriolet.png","ot-01":"img/2013 Ford Mustang Boss 302.png","ot-02":"img/Go Speed Metal Auto Metálico Azul.png","ot-03":"img/Lamborghini Aventador Coupé.png","ot-04":"img/2009 Ford F-150 SVT Raptor.png","ot-05":"img/2016 Chevrolet Camaro SS.png","ot-06":"img/2021 Toyota Corolla.png","ot-07":"img/Go Speed Metal Auto Metálico Negro.png","ot-08":"img/Lamborghini Terzo Millennio.png","ot-09":"img/Zuru Metal Machines Toxic.png","ot-10":"img/Zuru Metal Machines White Fang.png","ot-11":"img/Die-Cast Car Pull Back 13 Meteor Flare.png","ot-12":"img/Die-Cast Car Pull Back 19 Meteor Speed.png","ot-13":"img/Ultrax Racers Collection 3-Pack.png","pk-01":"img/Bburago Alpine A525 Franco Colapinto 1-43.png","pk-02":"img/BWT Alpine F1 Team 1-43 McDonald's.png","pk-03":"img/Hot Wheels Formula 1 2024 5-Pack.png","pk-04":"img/Hot Wheels Formula 1 2025 5-Pack.png","pk-05":"img/Hot Wheels Fast & Furious 5-Pack.png","hw-71":"img/HW - 96 Dodge Viper GTS - Negro.png","hw-72":"img/HW - 71 Lamborghini Miura SV - Violeta metálico.png","hw-73":"img/HW - 68 Corvette Gas Monkey Garage - Dorado metalizado.png","hw-74":"img/HW - 2024 Aston Martin Vantage GT3 - Blanco.png","hw-75":"img/HW - 1963 Ford Galaxie - Azul metálico.png","hw-76":"img/HW - 16 Cadillac ATS-V R - Gris plata.png"};
 
@@ -2434,6 +2685,8 @@ body.presentacion-activa .btn-exit-presentacion {
 
     const getAllItems = () => [...INITIAL_ITEMS, ...state.addedItems];
     const getItemPhoto = (item) => state.photos[item.id] || item.photo || EMBEDDED_PHOTOS[item.id] || '';
+    const getPurchases = (item) => item.purchases || (item.purchase ? [item.purchase] : []);
+    const getPurchase = (item) => getPurchases(item).slice().sort((a, b) => a.date.localeCompare(b.date)).pop() || null;
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const FORMULA_COLLECTION_ITEMS = {
@@ -2523,7 +2776,48 @@ body.presentacion-activa .btn-exit-presentacion {
       if (!Number.isFinite(v) || v <= 0) return '';
       return '$' + Math.round(v).toLocaleString('es-AR');
     };
+    const fmtPurchaseArs = (n) => '$' + Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
     const getMeta = (id) => state.meta[id] || {};
+    function renderPurchaseDetails(item) {
+      const container = document.getElementById('detailPurchase');
+      const purchases = getPurchases(item).slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (!purchases.length) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+      const priceTypeLabels = { exacto: 'Precio exacto', estimado: 'Precio estimado', promo_lote: 'Promoción por lote', regalo: 'Regalo', null: 'Precio pendiente' };
+      container.innerHTML = `<div style="font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:700;margin-bottom:8px;">Historial de compras</div>` + purchases.map((purchase) => {
+        const [year, month, day] = purchase.date.split('-');
+        const dateLabel = purchase.dateNote || `${day}/${month}/${year}`;
+        const quantity = purchase.units > 1 ? ` · ${purchase.units} unidades incluidas (pack)` : '';
+        const unitPriceLabel = purchase.priceType === 'promo_lote' ? ' por unidad (prorrateo)' : ' por unidad';
+        const price = purchase.priceArs == null
+          ? 'Importe pendiente'
+          : purchase.priceType === 'regalo'
+            ? 'Regalo ($0)'
+            : `${fmtPurchaseArs(purchase.priceArs)}${purchase.lotId ? unitPriceLabel : ''}`;
+        const productDetails = [
+          purchase.brand ? `Marca del producto: ${purchase.brand}` : '',
+          purchase.model && purchase.model !== item.model ? `Nombre registrado: ${purchase.model}` : '',
+          purchase.color ? `Color: ${purchase.color}` : '',
+          purchase.series,
+          purchase.seriesNumber,
+          purchase.collectorNumber,
+          purchase.scale,
+        ].filter(Boolean).join(' · ');
+        return `<div style="padding:8px 0;border-top:1px solid rgba(148,163,184,.15);">
+          <div style="font-size:13px;color:#e2e8f0;font-weight:700;">${esc(dateLabel)} · ${esc(purchase.location || 'Lugar no especificado')}</div>
+          <div style="margin-top:3px;font-size:12px;color:#cbd5e1;">${esc(priceTypeLabels[String(purchase.priceType)])} · ${esc(price)}${quantity}</div>
+          ${purchase.packagePriceArs !== undefined ? `<div style="margin-top:3px;font-size:11px;color:#cbd5e1;">Precio total del pack: ${esc(fmtPurchaseArs(purchase.packagePriceArs))}</div>` : ''}
+          ${purchase.lotId ? `<div style="margin-top:5px;font-size:11px;color:#94a3b8;">${esc(purchase.lotLabel || '')} · Lote ${esc(purchase.lotId)} · Total ${esc(fmtPurchaseArs(purchase.lotTotalArs))} / ${esc(String(purchase.lotSize))} unidades</div>` : ''}
+          ${productDetails ? `<div style="margin-top:4px;font-size:11px;color:#cbd5e1;">${esc(productDetails)}</div>` : ''}
+          ${purchase.lotNotes ? `<div style="margin-top:4px;font-size:11px;color:#cbd5e1;">${esc(purchase.lotNotes)}</div>` : ''}
+          ${purchase.notes ? `<div style="margin-top:4px;font-size:11px;color:#cbd5e1;">${esc(purchase.notes)}</div>` : ''}
+        </div>`;
+      }).join('');
+      container.classList.remove('hidden');
+    }
     function renderMetaBadges(it) {
       const m = getMeta(it.id);
       const out = [];
@@ -2628,10 +2922,16 @@ body.presentacion-activa .btn-exit-presentacion {
         if (state.onlyFav && !state.favs.has(it.id)) return false;
         if (state.metaFilter && state.metaFilter !== 'all') {
           const mm = getMeta(it.id);
+          const purchases = getPurchases(it);
           if (state.metaFilter === 'blister' && mm.condition !== 'blister') return false;
           if (state.metaFilter === 'abierto' && mm.condition !== 'abierto') return false;
           if (state.metaFilter === 'trade' && !mm.trade) return false;
-          if (state.metaFilter === 'hasPrice' && !(mm.price > 0)) return false;
+          if (state.metaFilter === 'hasPrice' && !(mm.price > 0) && !purchases.some((purchase) => purchase.priceArs > 0)) return false;
+          if (state.metaFilter.startsWith('priceType:')) {
+            const filterType = state.metaFilter.slice('priceType:'.length);
+            const matchesPurchaseType = purchases.some((purchase) => filterType === 'pendiente' ? purchase.priceType === null : purchase.priceType === filterType);
+            if (!matchesPurchaseType) return false;
+          }
           if (['Mainline', 'Silver', 'Premium', 'TH', 'STH'].includes(state.metaFilter) && mm.tier !== state.metaFilter) return false;
         }
         if (state.onlyNoPhoto && getItemPhoto(it)) return false;
@@ -3091,11 +3391,14 @@ body.presentacion-activa .btn-exit-presentacion {
       document.getElementById('detailBrand').textContent = it.brand;
       document.getElementById('detailColor').textContent = it.color;
       const m = getMeta(id);
-      document.getElementById('detailPrice').value = m.price || '';
-      document.getElementById('detailDate').value = m.date || '';
-      document.getElementById('detailPlace').value = m.place || '';
+      const purchase = getPurchase(it);
+      const purchasePrice = purchase ? (purchase.packagePriceArs !== undefined ? purchase.packagePriceArs : purchase.priceArs) : '';
+      document.getElementById('detailPrice').value = m.price !== undefined ? m.price : purchasePrice;
+      document.getElementById('detailDate').value = m.date || (purchase && purchase.date) || '';
+      document.getElementById('detailPlace').value = m.place || (purchase && purchase.location) || '';
       syncDetailMetaPills(m);
       document.getElementById('detailColorSwatches').innerHTML = getColorSwatches(it.color).map((h) => `<span class="swatch" style="width:18px;height:18px;background:${h}"></span>`).join('');
+      renderPurchaseDetails(it);
       const ec = exactCounts[`${norm(it.brand)}|${norm(it.model)}|${norm(it.color)}`] || 1;
       const sm = modelGroups[norm(it.model)] || [];
       const alertBox = document.getElementById('detailDupAlert');
