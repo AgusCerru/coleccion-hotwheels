@@ -2433,6 +2433,7 @@ body.presentacion-activa .btn-exit-presentacion {
     const imgSvg = `<svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
 
     const getAllItems = () => [...INITIAL_ITEMS, ...state.addedItems];
+    const getItemPhoto = (item) => state.photos[item.id] || item.photo || EMBEDDED_PHOTOS[item.id] || '';
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const FORMULA_COLLECTION_ITEMS = {
@@ -2633,7 +2634,7 @@ body.presentacion-activa .btn-exit-presentacion {
           if (state.metaFilter === 'hasPrice' && !(mm.price > 0)) return false;
           if (['Mainline', 'Silver', 'Premium', 'TH', 'STH'].includes(state.metaFilter) && mm.tier !== state.metaFilter) return false;
         }
-        if (state.onlyNoPhoto && !!state.photos[it.id]) return false;
+        if (state.onlyNoPhoto && getItemPhoto(it)) return false;
         if (tokens.length) {
           const hay = norm(`${it.brand} ${it.model} ${getCarYear(it)} ${it.color} ${it.category} ${it.note || ''} ${it.caseCode || ''} ${it.caja || ''} ${state.notes[it.id] || ''}`);
           if (!matchesSearchQuery(hay, state.search, F1_SEARCH_ITEM_IDS.has(it.id))) return false;
@@ -2704,7 +2705,7 @@ body.presentacion-activa .btn-exit-presentacion {
 
       if (state.view === 'vitrina') {
         container.innerHTML = `<div class="vitrina-grid">` + filtered.map((it) => {
-          const photo = state.photos[it.id] || '';
+          const photo = getItemPhoto(it);
           return `<div class="item-card vitrina-tile" data-id="${esc(it.id)}" title="${esc(it.brand)} — ${esc(it.model)}">
             ${photo
               ? `<img src="${photo}" alt="${esc(it.model)}" loading="lazy" />`
@@ -2713,7 +2714,7 @@ body.presentacion-activa .btn-exit-presentacion {
         }).join('') + `</div>`;
       } else if (state.view === 'grid') {
         container.innerHTML = `<div class="cards-grid">` + filtered.map((it) => {
-          const photo = state.photos[it.id] || '';
+          const photo = getItemPhoto(it);
           const dup = isExactDup(it, exactCounts);
           const vr = !dup && isVariant(it, modelGroups);
           const fav = state.favs.has(it.id);
@@ -2757,7 +2758,7 @@ body.presentacion-activa .btn-exit-presentacion {
             const dup = isExactDup(it, exactCounts);
             const vr = !dup && isVariant(it, modelGroups);
             const fav = state.favs.has(it.id);
-            const photo = state.photos[it.id] || '';
+            const photo = getItemPhoto(it);
             return `<tr class="item-card" data-id="${esc(it.id)}">
               <td style="font-size:12px;font-weight:700;color:#cbd5e1;white-space:nowrap;">${esc(it.brand)}</td>
               <td><div class="model-cell">${photo ? `<img src="${photo}" alt="" class="list-thumb" />` : ''}<span>${esc(it.model)}</span></div></td>
@@ -2849,7 +2850,7 @@ body.presentacion-activa .btn-exit-presentacion {
           <div style="font-size:14px;font-weight:700;color:#fcd34d;margin-bottom:6px;">¡Ojo! Ya tenés ${matches.length} coincidencia${matches.length > 1 ? 's' : ''}:</div>
           <div class="qc-grid">
             ${matches.map((it) => {
-              const p = state.photos[it.id] || '';
+              const p = getItemPhoto(it);
               return `<div class="qc-card" data-qc-id="${esc(it.id)}">
                 <div class="qc-card-img">
                   ${p ? `<img src="${p}" alt="${esc(it.model)}" data-zoom-id="${esc(it.id)}" />` : `<span style="font-size:11px;color:#64748b;">Sin foto</span>`}
@@ -2912,7 +2913,7 @@ body.presentacion-activa .btn-exit-presentacion {
             </div>`).join('');
         }
       }
-      const pCount = items.filter((it) => !!state.photos[it.id]).length;
+      const pCount = items.filter((it) => !!getItemPhoto(it)).length;
       document.getElementById('statPhotos').textContent = `${pCount} / ${items.length}`;
       document.getElementById('statFavorites').textContent = `${state.favs.size} favoritos`;
 
@@ -3066,11 +3067,13 @@ body.presentacion-activa .btn-exit-presentacion {
     }
 
     function updateDetailPhotoUI(id) {
-      const url = state.photos[id] || '';
+      const item = getAllItems().find((it) => it.id === id);
+      const url = item ? getItemPhoto(item) : state.photos[id] || '';
+      const defaultPhoto = item && (item.photo || EMBEDDED_PHOTOS[id]);
       const img = document.getElementById('detailPhotoImg');
       const empty = document.getElementById('detailPhotoEmpty');
       document.getElementById('detailPhotoBtnLabel').textContent = url ? 'Cambiar foto' : 'Subir foto';
-      document.getElementById('btnRemoveDetailPhoto').classList.toggle('hidden', !url);
+      document.getElementById('btnRemoveDetailPhoto').classList.toggle('hidden', !state.photos[id] || state.photos[id] === defaultPhoto);
       if (url) { img.src = url; img.classList.remove('hidden'); empty.classList.add('hidden'); const zh = document.getElementById('detailZoomHint'); if (zh) zh.classList.remove('hidden'); }
       else { img.src = ''; img.classList.add('hidden'); empty.classList.remove('hidden'); const zh = document.getElementById('detailZoomHint'); if (zh) zh.classList.add('hidden'); }
     }
@@ -3688,16 +3691,16 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
     }
 
     function getGalleryList() {
-      const filtered = getFilteredItems(getAllItems()).filter((it) => !!state.photos[it.id]);
+      const filtered = getFilteredItems(getAllItems()).filter((it) => !!getItemPhoto(it));
       if (filtered.length) return filtered;
-      return getAllItems().filter((it) => !!state.photos[it.id]);
+      return getAllItems().filter((it) => !!getItemPhoto(it));
     }
 
     function showLightboxAt(idx) {
       if (!lbList.length) return;
       lbIdx = ((idx % lbList.length) + lbList.length) % lbList.length;
       const item = lbList[lbIdx];
-      const src = (state.photos && state.photos[item.id]) || item.photo || '';
+      const src = getItemPhoto(item);
       const position = `${lbIdx + 1} / ${lbList.length}`;
       const meta = [item.year, item.color, item.serie].filter(Boolean);
 
@@ -3721,7 +3724,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       lbList = getGalleryList();
       let idx = lbList.findIndex((x) => x.id === itemId);
       if (idx === -1) {
-        lbList = getAllItems().filter((it) => !!state.photos[it.id]);
+        lbList = getAllItems().filter((it) => !!getItemPhoto(it));
         idx = lbList.findIndex((x) => x.id === itemId);
       }
       if (idx !== -1) showLightboxAt(idx);
@@ -3730,7 +3733,8 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
     // Upgrade detailPhotoImg click to open gallery at selected item
     const detailImgEl = document.getElementById('detailPhotoImg');
     detailImgEl.addEventListener('click', (e) => {
-      if (state.selectedItemId && state.photos[state.selectedItemId]) {
+      const selectedItem = getAllItems().find((it) => it.id === state.selectedItemId);
+      if (selectedItem && getItemPhoto(selectedItem)) {
         e.stopImmediatePropagation();
         openGalleryForItem(state.selectedItemId);
       }
@@ -3834,7 +3838,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
         : `<div style="margin-bottom:10px;font-size:12px;color:#94a3b8;">Mostrando toda tu colección (${items.length}). Empezá a escribir arriba para chequear rápido.</div>`;
 
       gondolaResults.innerHTML = headerMsg + `<div class="gondola-grid">` + matches.map((it) => {
-        const photo = state.photos[it.id] || '';
+        const photo = getItemPhoto(it);
         const cnt = exactCounts[`${norm(it.brand)}|${norm(it.model)}|${norm(it.color)}`] || 1;
         return `<div class="gondola-card" data-gid="${esc(it.id)}">
           <div class="gondola-photo">
@@ -3880,7 +3884,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
 
     function renderCompareCard(it, label) {
       if (!it) return `<div class="comp-card"><div class="comp-body">Elegí un auto</div></div>`;
-      const photo = state.photos[it.id] || '';
+      const photo = getItemPhoto(it);
       const cols = getItemCollections(it.id);
       const m = getMeta(it.id);
       const note = state.notes[it.id] || '';
@@ -4064,7 +4068,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       roundRect(ctx, fx, fy, fw, fh, 38); ctx.fill();
       ctx.strokeStyle = 'rgba(148,163,184,0.32)'; ctx.lineWidth = 4; ctx.stroke();
 
-      const photoSrc = state.photos[it.id];
+      const photoSrc = getItemPhoto(it);
       if (photoSrc) {
         try {
           const im = await loadImage(photoSrc);
@@ -4152,7 +4156,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
       });
 
       // Mosaic of 6 featured photos
-      const withPhotos = items.filter((it) => !!state.photos[it.id]);
+      const withPhotos = items.filter((it) => !!getItemPhoto(it));
       const sampleIds = ['hw-24', 'hw-02', 'hw-54', 'hw-57', 'pk-01', 'pk-04'];
       const picks = sampleIds.map((id) => items.find((x) => x.id === id) || null).filter(Boolean);
       while (picks.length < 6 && withPhotos.length > picks.length) {
@@ -4168,7 +4172,7 @@ document.getElementById('btnExportBackup')?.addEventListener('click', exportBack
         roundRect(ctx, px, py, tw, th, 20); ctx.fill();
         ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 3; ctx.stroke();
         try {
-          const im = await loadImage(state.photos[picks[i].id]);
+          const im = await loadImage(getItemPhoto(picks[i]));
           const sc = Math.min((tw - 16) / im.width, (th - 16) / im.height);
           const dw = im.width * sc, dh = im.height * sc;
           ctx.drawImage(im, px + (tw - dw) / 2, py + (th - dh) / 2, dw, dh);
