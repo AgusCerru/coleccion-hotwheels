@@ -2071,9 +2071,6 @@ body.presentacion-activa .btn-exit-presentacion {
       { id: 'hw-102', category: 'Hot Wheels', brand: 'Red Bull Racing', model: 'Oracle Red Bull Racing', color: 'Azul / Rojo / Amarillo', photo: 'img/Oracle Red Bull Racing.png' },
       { id: 'hw-103', category: 'Hot Wheels', brand: 'Porsche', model: 'Porsche 911 Turbo Cabriolet', color: 'Blanco', photo: 'img/Porsche 911 Turbo Cabriolet.png' },
       { id: 'hw-104', category: 'Hot Wheels', brand: 'Hot Wheels', model: "'68 Mercury Cougar", color: 'Violeta metalizado con franjas rojas, naranjas y amarillas · HW Torque 6/10 · #231/250 (2026)', photo: 'img/68 Mercury Cougar.png' },
-      { id: 'hw-106', category: 'Hot Wheels', brand: 'Hot Wheels', model: 'Pendiente de identificar (Mundo Feliz #1)', color: 'Varios' },
-      { id: 'hw-107', category: 'Hot Wheels', brand: 'Hot Wheels', model: 'Pendiente de identificar (Mundo Feliz #2)', color: 'Varios' },
-      { id: 'pk-07', category: 'Hot Wheels', brand: 'Hot Wheels Premium', model: 'Hot Wheels Premium - Franco Colapinto', color: 'Varios' },
     ];
 
     const PURCHASE_HISTORY = [
@@ -2149,7 +2146,7 @@ body.presentacion-activa .btn-exit-presentacion {
         date: '2026-08-28', location: 'Mundo Feliz', priceType: 'promo_lote', brand: 'Hot Wheels',
         lotId: '2026-08-28-mundo-feliz-14k', lotLabel: 'Mundo Feliz · 2 autos sin identificar (28/08/2026)',
         lotTotalArs: 14000, lotSize: 2, lotNotes: 'Compra de 2 autitos en Mundo Feliz por $14.000 ($7.000 promedio c/u). Modelos exactos pendientes de identificar.',
-        items: [{ id: 'hw-106', model: 'Pendiente de identificar (Mundo Feliz #1)', priceArs: 7000 }, { id: 'hw-107', model: 'Pendiente de identificar (Mundo Feliz #2)', priceArs: 7000 }],
+        items: [],
       },
       {
         date: '2026-11-05', location: null, priceType: 'promo_lote', brand: 'Hot Wheels',
@@ -2219,7 +2216,7 @@ body.presentacion-activa .btn-exit-presentacion {
       },
       {
         date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'exacto',
-        items: [{ id: 'pk-07', priceArs: 30000 }, { id: 'pk-06', priceArs: 19000 }, { id: 'hw-102', priceArs: 15000 }, { id: 'hw-93', priceArs: 15000 }, { id: 'ot-14', priceArs: 15000 }, { id: 'hw-94', priceArs: 12000 }, { id: 'hw-87', priceArs: 12000 }, { id: 'hw-100', priceArs: 8500 }],
+        items: [{ id: 'hw-89', priceArs: 30000 }, { id: 'pk-06', priceArs: 19000 }, { id: 'hw-102', priceArs: 15000 }, { id: 'hw-93', priceArs: 15000 }, { id: 'ot-14', priceArs: 15000 }, { id: 'hw-94', priceArs: 12000 }, { id: 'hw-87', priceArs: 12000 }, { id: 'hw-100', priceArs: 8500 }],
       },
       {
         date: '2026-12-20', location: 'Expo Villa Adelina', priceType: 'regalo',
@@ -2311,7 +2308,7 @@ body.presentacion-activa .btn-exit-presentacion {
     const expectedHistoricalCents = (purchaseAudit.spentByYearCents['2023'] || 0) + (purchaseAudit.spentByYearCents['2024'] || 0);
     purchaseAudit.historical2023And2024SpentArs = expectedHistoricalCents / 100;
     console.info('Auditoría de compras ARS (2023-2026)', purchaseAudit, 'Diferencia Expo vs. estimación inicial de $274.000: -$3.500.');
-    if (purchaseAudit.totalSpentCents !== 75524567 || purchaseAudit.spentByYearCents['2026'] !== 74724567 || expectedHistoricalCents !== 800000 || purchaseAudit.totalUnitsTracked !== 109 || purchaseAudit.paidUnitsWithAmount !== 95 || purchaseAudit.giftsCount !== 5 || purchaseAudit.pendingPriceCount !== 9 || purchaseAudit.unitsByPriceType.exacto !== 46 || purchaseAudit.unitsByPriceType.promo_lote !== 47 || purchaseAudit.unitsByPriceType.estimado !== 2 || purchaseAudit.unitsByPriceType.regalo !== 5 || purchaseAudit.unitsByPriceType.null !== 9 || purchaseAudit.novemberSpentArs !== 79400 || purchaseAudit.decemberExExpoSpentArs !== 212100 || purchaseAudit.expoVillaAdelinaSpentArs !== 270500) {
+    if (purchaseAudit.totalSpentCents !== 75524567 || purchaseAudit.spentByYearCents['2026'] !== 74724567 || expectedHistoricalCents !== 800000 || purchaseAudit.totalUnitsTracked !== 107 || purchaseAudit.paidUnitsWithAmount !== 93 || purchaseAudit.giftsCount !== 5 || purchaseAudit.pendingPriceCount !== 9 || purchaseAudit.unitsByPriceType.exacto !== 46 || purchaseAudit.unitsByPriceType.promo_lote !== 45 || purchaseAudit.unitsByPriceType.estimado !== 2 || purchaseAudit.unitsByPriceType.regalo !== 5 || purchaseAudit.unitsByPriceType.null !== 9 || purchaseAudit.novemberSpentArs !== 79400 || purchaseAudit.decemberExExpoSpentArs !== 212100 || purchaseAudit.expoVillaAdelinaSpentArs !== 270500) {
       throw new Error(`Purchase audit totals do not match verified totals: ${JSON.stringify(purchaseAudit)}`);
     }
 
